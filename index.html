@@ -1,971 +1,743 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>470-Day Chess Countdown & Calendar</title>
-  <script id="baked-progress-data" type="application/json">["2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19"]</script>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #273549;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #22c55e;
-      --green-bg: rgba(34, 197, 94, 0.16);
-      --amber: #f59e0b;
-      --amber-bg: rgba(245, 158, 11, 0.16);
-      --purple: #a855f7;
-      --purple-bg: rgba(168, 85, 247, 0.16);
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>470-Day Chess Endurance Super Plan (3+0 & 10+0)</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #131a26;
+    --panel-2: #192233;
+    --border: #263248;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --sb: #38bdf8;
+    --sb-bg: rgba(56, 189, 248, 0.14);
+    --rp: #a78bfa;
+    --rp-bg: rgba(167, 139, 250, 0.14);
+    --buf: #fbbf24;
+    --buf-bg: rgba(251, 191, 36, 0.14);
+    --done: #10b981;
+    --done-bg: rgba(16, 185, 129, 0.18);
+    --accent: #3b82f6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding: 20px;
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 18px;
+  }
+  .title-wrap h1 {
+    margin: 0 0 4px 0;
+    font-size: 1.35rem;
+    letter-spacing: -0.01em;
+  }
+  .title-wrap .sub {
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .status-pill {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+  .status-pill.dirty {
+    background: rgba(251, 191, 36, 0.16);
+    color: #fbbf24;
+    border-color: rgba(251, 191, 36, 0.4);
+  }
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    transition: 0.15s ease;
+  }
+  button:hover { border-color: #475569; background: #222e44; }
+  button.primary {
+    background: var(--done);
+    color: #042f2e;
+    border-color: var(--done);
+  }
+  button.primary:hover { background: #34d399; }
+  button.blue {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  button.blue:hover { background: #2563eb; }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .card .label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .card .val {
+    font-size: 1.55rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .card .hint {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding: 20px;
-    }
+  .progress-section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+  .prog-row {
+    margin-bottom: 14px;
+  }
+  .prog-row:last-child { margin-bottom: 0; }
+  .prog-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .bar-bg {
+    height: 11px;
+    background: #0f172a;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
 
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-    }
+  .today-banner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(135deg, #162238 0%, #131a26 100%);
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+  }
+  .today-info strong { font-size: 1.02rem; }
+  .today-info span { display: block; color: var(--muted); font-size: 0.86rem; margin-top: 2px; }
 
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px 24px;
-      margin-bottom: 20px;
-    }
+  .cal-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .cal-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .month-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .month-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    min-width: 165px;
+    text-align: center;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .filter-btn.active {
+    background: #2563eb;
+    border-color: #3b82f6;
+    color: #fff;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 
-    .title-group h1 {
-      font-size: 1.45rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .title-group p {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin-top: 2px;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .status-badge {
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--green-bg);
-      color: var(--green);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-    }
-
-    .status-badge.unsaved {
-      background: var(--amber-bg);
-      color: var(--amber);
-      border-color: rgba(245, 158, 11, 0.35);
-    }
-
-    button {
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 14px;
-      background: var(--surface-2);
-      color: var(--text);
-      transition: all 0.15s ease;
-    }
-
-    button:hover {
-      background: #334155;
-    }
-
-    button.primary {
-      background: var(--green);
-      color: #052e16;
-      border-color: var(--green);
-    }
-
-    button.primary:hover {
-      background: #16a34a;
-      color: #ffffff;
-    }
-
-    button.secondary {
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
-      border-color: rgba(56, 189, 248, 0.4);
-    }
-
-    button.secondary:hover {
-      background: rgba(56, 189, 248, 0.25);
-    }
-
-    .timers-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 20px;
-    }
-
-    .card-label {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-
-    .card-value {
-      font-size: 1.55rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--text);
-    }
-
-    .card-sub {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .progress-bar-wrap {
-      width: 100%;
-      height: 10px;
-      background: var(--bg);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 10px;
-      border: 1px solid var(--border);
-    }
-
-    .progress-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--accent), var(--green));
-      width: 0%;
-      transition: width 0.25s ease;
-    }
-
-    .components-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
-    }
-
-    .comp-pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .comp-pill.active {
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.08);
-    }
-
-    .comp-title {
-      font-weight: 600;
-      font-size: 0.92rem;
-    }
-
-    .comp-meta {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .comp-hours {
-      font-weight: 700;
-      font-size: 1rem;
-      color: var(--accent);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .calendar-section {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-    }
-
-    .cal-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .cal-nav {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .cal-month-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      min-width: 170px;
-      text-align: center;
-    }
-
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
-
-    .weekdays {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
-      text-align: center;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .days-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
-    }
-
-    .day-cell {
-      min-height: 82px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
-      user-select: none;
-      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .day-cell:hover:not(.out-of-range) {
-      border-color: var(--accent);
-      transform: translateY(-1px);
-    }
-
-    .day-cell.out-of-range {
-      opacity: 0.22;
-      cursor: default;
-      pointer-events: none;
-    }
-
-    .day-cell.completed {
-      background: var(--green-bg);
-      border-color: var(--green);
-    }
-
-    .day-cell.buffer-day {
-      border-style: dashed;
-    }
-
-    .day-cell.dimmed {
-      opacity: 0.35;
-    }
-
-    .day-cell.today {
-      box-shadow: 0 0 0 2px var(--accent);
-    }
-
-    .day-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-
-    .day-num-badge {
-      font-size: 0.7rem;
-      font-weight: 600;
-      color: var(--muted);
-      background: rgba(15, 23, 42, 0.6);
-      padding: 2px 6px;
-      border-radius: 6px;
-    }
-
-    .day-cell.completed .day-num-badge {
-      background: var(--green);
-      color: #052e16;
-    }
-
-    .day-tag {
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 2px 6px;
-      border-radius: 5px;
-      display: inline-block;
-      margin-top: 6px;
-    }
-
-    .tag-train {
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
-    }
-
-    .tag-buffer {
-      background: var(--purple-bg);
-      color: var(--purple);
-    }
-
-    .day-check {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--green);
-      margin-top: 4px;
-    }
-
-    .backup-bar {
-      margin-top: 18px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-
-    .backup-btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    @media (max-width: 680px) {
-      .day-cell {
-        min-height: 68px;
-        padding: 6px;
-      }
-      .card-value {
-        font-size: 1.25rem;
-      }
-    }
-  </style>
+  .weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-bottom: 8px;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+  }
+  .day-cell {
+    min-height: 98px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.15s ease;
+    user-select: none;
+  }
+  .day-cell:hover { transform: translateY(-1px); border-color: #64748b; }
+  .day-cell.empty {
+    background: transparent;
+    border: 1px dashed rgba(38, 50, 72, 0.45);
+    cursor: default;
+  }
+  .day-cell.empty:hover { transform: none; border-color: rgba(38, 50, 72, 0.45); }
+  .day-cell.dimmed { opacity: 0.25; }
+  .day-cell.comp-superblitz { border-left: 3px solid var(--sb); }
+  .day-cell.comp-rapid { border-left: 3px solid var(--rp); }
+  .day-cell.comp-buffer { border-left: 3px solid var(--buf); }
+  .day-cell.completed {
+    background: var(--done-bg);
+    border-color: var(--done);
+  }
+  .day-cell.today {
+    box-shadow: 0 0 0 2px #f8fafc;
+  }
+  .cell-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .p-tag {
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .cell-mid {
+    margin: 4px 0;
+  }
+  .hrs-badge {
+    display: inline-block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+  .comp-superblitz .hrs-badge { background: var(--sb-bg); color: var(--sb); }
+  .comp-rapid .hrs-badge { background: var(--rp-bg); color: var(--rp); }
+  .comp-buffer .hrs-badge { background: var(--buf-bg); color: var(--buf); }
+  .cell-sub {
+    font-size: 0.71rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cell-bot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+  .check-box {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid #64748b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+  }
+  .completed .check-box {
+    background: var(--done);
+    border-color: var(--done);
+    color: #042f2e;
+  }
+  @media (max-width: 780px) {
+    .days-grid { grid-template-columns: repeat(2, 1fr); }
+    .weekdays { display: none; }
+  }
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="title-group">
-        <h1>470-Day Chess Countdown &amp; Calendar</h1>
-        <p>Dec 14, 2026 &rarr; Mar 27, 2028 &bull; 2,838 Total Target Hours</p>
-      </div>
-      <div class="actions">
-        <span id="save-status" class="status-badge">All changes saved</span>
-        <button id="btn-today" class="secondary" type="button">Jump to Current Month</button>
-        <button id="btn-save-html" class="primary" type="button">Save Updated File</button>
-      </div>
-    </header>
-
-    <div class="timers-grid">
-      <div class="card">
-        <div class="card-label">Time Remaining (Months &amp; Days)</div>
-        <div id="timer-months-days" class="card-value">--m : --d</div>
-        <div class="card-sub">Until March 27, 2028</div>
-      </div>
-
-      <div class="card">
-        <div class="card-label">Live Countdown</div>
-        <div id="timer-hms" class="card-value">00000h : 00m : 00s</div>
-        <div class="card-sub">Real-time hours, minutes &amp; seconds</div>
-      </div>
-
-      <div class="card">
-        <div class="card-label">Schedule Progress</div>
-        <div id="day-counter" class="card-value">Day -- / 470</div>
-        <div id="completed-days-text" class="card-sub">0 days checked off</div>
-      </div>
-
-      <div class="card">
-        <div class="card-label">Completed Training Hours</div>
-        <div id="hours-counter" class="card-value">0 / 2,838 hrs</div>
-        <div class="progress-bar-wrap">
-          <div id="hours-bar" class="progress-bar-fill"></div>
-        </div>
-      </div>
+<div class="container">
+  <div class="topbar">
+    <div class="title-wrap">
+      <h1>470-Day Chess Endurance Super Plan</h1>
+      <div class="sub">Dec 14, 2026 &ndash; Mar 27, 2028 &bull; 2,838 Total Hours (1,633h 3+0 Superblitz + 1,205h 10+0 Rapid)</div>
     </div>
-
-    <div class="components-grid">
-      <div class="comp-pill active" data-filter="all">
-        <div>
-          <div class="comp-title">All Components</div>
-          <div class="comp-meta">403 Training Days + 67 Buffer Days</div>
-        </div>
-        <div class="comp-hours" id="stat-all">2,838h</div>
-      </div>
-
-      <div class="comp-pill" data-filter="blitz">
-        <div>
-          <div class="comp-title">3+0 Superblitz</div>
-          <div class="comp-meta">~4.05h per training day</div>
-        </div>
-        <div class="comp-hours" id="stat-blitz">1,633h</div>
-      </div>
-
-      <div class="comp-pill" data-filter="rapid">
-        <div>
-          <div class="comp-title">10+0 Rapid</div>
-          <div class="comp-meta">~2.99h per training day</div>
-        </div>
-        <div class="comp-hours" id="stat-rapid">1,205h</div>
-      </div>
-
-      <div class="comp-pill" data-filter="buffer">
-        <div>
-          <div class="comp-title">Buffer / Recovery Days</div>
-          <div class="comp-meta">Every 7th day (Sundays)</div>
-        </div>
-        <div class="comp-hours" id="stat-buffer">67 days</div>
-      </div>
+    <div class="actions">
+      <span id="save-status" class="status-pill">Saved in Browser</span>
+      <button id="btn-save-html" class="primary" title="Downloads an updated HTML file with your current progress baked inside">Save Updated File</button>
+      <button id="btn-export-json">Export JSON</button>
+      <button id="btn-import-json">Import JSON</button>
+      <input type="file" id="json-file-input" accept=".json" style="display:none" />
     </div>
-
-    <section class="calendar-section">
-      <div class="cal-header">
-        <div class="cal-nav">
-          <button id="btn-prev" type="button">&larr; Prev</button>
-          <div id="cal-month-title" class="cal-month-title">December 2026</div>
-          <button id="btn-next" type="button">Next &rarr;</button>
-        </div>
-
-        <div class="legend">
-          <div class="legend-item"><span class="dot" style="background: var(--green);"></span> Completed</div>
-          <div class="legend-item"><span class="dot" style="background: var(--accent);"></span> Training Day (~7.04h)</div>
-          <div class="legend-item"><span class="dot" style="background: var(--purple);"></span> Buffer / Rest Day</div>
-        </div>
-      </div>
-
-      <div class="weekdays">
-        <div>Mon</div>
-        <div>Tue</div>
-        <div>Wed</div>
-        <div>Thu</div>
-        <div>Fri</div>
-        <div>Sat</div>
-        <div>Sun</div>
-      </div>
-
-      <div id="days-grid" class="days-grid"></div>
-
-      <div class="backup-bar">
-        <span>Click any day box to check it off. Progress saves automatically in your browser and can also be exported anytime.</span>
-        <div class="backup-btns">
-          <button id="btn-copy-code" type="button">Copy Progress Code</button>
-          <button id="btn-paste-code" type="button">Load Progress Code</button>
-          <button id="btn-export-json" type="button">Download JSON Backup</button>
-          <button id="btn-import-json" type="button">Restore JSON Backup</button>
-          <input id="file-import" type="file" accept=".json" style="display: none;" />
-        </div>
-      </div>
-    </section>
   </div>
 
-  <script>
-    (function () {
-      var START_YEAR = 2026, START_MONTH = 11, START_DAY = 14;
-      var END_YEAR = 2028, END_MONTH = 2, END_DAY = 27;
-      var TOTAL_DAYS = 470;
-      var TOTAL_HOURS = 2838;
-      var BLITZ_HOURS = 1633;
-      var RAPID_HOURS = 1205;
-      var STORAGE_KEY = "chess_470_tracker_v3";
+  <div class="grid-4">
+    <div class="card">
+      <div class="label">Countdown to Mar 27, 2028</div>
+      <div class="val" id="countdown-hms">--h : --m : --s</div>
+      <div class="hint" id="countdown-md">Calculating remaining time...</div>
+    </div>
+    <div class="card">
+      <div class="label">Program Day</div>
+      <div class="val" id="program-day">Day -- / 470</div>
+      <div class="hint" id="current-stage-hint">Stage 1 &bull; Phase 1</div>
+    </div>
+    <div class="card">
+      <div class="label">Days Completed</div>
+      <div class="val" id="days-done-val">0 / 470</div>
+      <div class="hint" id="days-done-pct">0.0% of 470 days</div>
+    </div>
+    <div class="card">
+      <div class="label">Hours Completed</div>
+      <div class="val" id="hours-done-val">0.0h / 2,838h</div>
+      <div class="hint" id="hours-rem-hint">2,838.0h remaining</div>
+    </div>
+  </div>
 
-      function makeLocalDate(y, m, d) {
-        return new Date(y, m, d, 12, 0, 0, 0);
+  <div class="progress-section">
+    <div class="prog-row">
+      <div class="prog-head">
+        <span>Total Program Volume (2,838 Hours)</span>
+        <span id="tot-bar-text">0.0h / 2,838h (0.0%)</span>
+      </div>
+      <div class="bar-bg"><div id="tot-bar-fill" class="bar-fill" style="width:0%; background:#10b981;"></div></div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-head">
+        <span style="color:#38bdf8;">3+0 Superblitz (Stages 1 &amp; 2 &bull; 1,633 Hours)</span>
+        <span id="sb-bar-text">0.0h / 1,633h (0.0%)</span>
+      </div>
+      <div class="bar-bg"><div id="sb-bar-fill" class="bar-fill" style="width:0%; background:#38bdf8;"></div></div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-head">
+        <span style="color:#a78bfa;">10+0 Rapid (Stages 4 &amp; 5 &bull; 1,205 Hours)</span>
+        <span id="rp-bar-text">0.0h / 1,205h (0.0%)</span>
+      </div>
+      <div class="bar-bg"><div id="rp-bar-fill" class="bar-fill" style="width:0%; background:#a78bfa;"></div></div>
+    </div>
+  </div>
+
+  <div class="today-banner" id="today-banner">
+    <div class="today-info">
+      <strong id="today-title">Today's Target</strong>
+      <span id="today-sub">Loading today's phase and sitting protocol...</span>
+    </div>
+    <button id="btn-toggle-today" class="blue">Mark Today Done</button>
+  </div>
+
+  <div class="cal-panel">
+    <div class="cal-controls">
+      <div class="month-nav">
+        <button id="btn-prev-month">&larr; Prev</button>
+        <div class="month-title" id="month-title">December 2026</div>
+        <button id="btn-next-month">Next &rarr;</button>
+        <button id="btn-jump-today">Today</button>
+      </div>
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">All Days (470)</button>
+        <button class="filter-btn" data-filter="superblitz">3+0 Superblitz (296d)</button>
+        <button class="filter-btn" data-filter="buffer">Buffer (14d)</button>
+        <button class="filter-btn" data-filter="rapid">10+0 Rapid (160d)</button>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><i class="dot" style="background:#38bdf8;"></i> 3+0 Superblitz (1h &rarr; 8h)</span>
+      <span><i class="dot" style="background:#fbbf24;"></i> Transition Buffer (0h)</span>
+      <span><i class="dot" style="background:#a78bfa;"></i> 10+0 Rapid (6h &rarr; 8h)</span>
+      <span><i class="dot" style="background:#10b981;"></i> Completed Day (Click any day to toggle)</span>
+    </div>
+
+    <div class="weekdays">
+      <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+    </div>
+    <div class="days-grid" id="days-grid"></div>
+  </div>
+</div>
+
+<script id="baked-progress-data" type="application/json">["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19"]</script>
+<script>
+(function() {
+  const SCHEDULE = [{"day":1,"date":"2026-12-14","mins":60,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 1","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":2,"date":"2026-12-15","mins":60,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 1","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":3,"date":"2026-12-16","mins":60,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 1","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":4,"date":"2026-12-17","mins":60,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 1","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":5,"date":"2026-12-18","mins":60,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 1","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":6,"date":"2026-12-19","mins":60,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 1","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":7,"date":"2026-12-20","mins":60,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 1","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":8,"date":"2026-12-21","mins":60,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 1","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":9,"date":"2026-12-22","mins":60,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 1","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":10,"date":"2026-12-23","mins":60,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 1","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":11,"date":"2026-12-24","mins":60,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 1","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":12,"date":"2026-12-25","mins":60,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 1","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":13,"date":"2026-12-26","mins":60,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 1","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":14,"date":"2026-12-27","mins":60,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 1","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":15,"date":"2026-12-28","mins":90,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 2","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":16,"date":"2026-12-29","mins":90,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 2","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":17,"date":"2026-12-30","mins":90,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 2","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":18,"date":"2026-12-31","mins":90,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 2","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":19,"date":"2027-01-01","mins":90,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 2","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":20,"date":"2027-01-02","mins":90,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 2","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":21,"date":"2027-01-03","mins":90,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 2","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":22,"date":"2027-01-04","mins":90,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 2","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":23,"date":"2027-01-05","mins":90,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 2","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":24,"date":"2027-01-06","mins":90,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 2","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":25,"date":"2027-01-07","mins":90,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 2","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":26,"date":"2027-01-08","mins":90,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 2","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":27,"date":"2027-01-09","mins":90,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 2","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":28,"date":"2027-01-10","mins":90,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 2","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":29,"date":"2027-01-11","mins":120,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 3","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":30,"date":"2027-01-12","mins":120,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 3","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":31,"date":"2027-01-13","mins":120,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 3","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":32,"date":"2027-01-14","mins":120,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 3","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":33,"date":"2027-01-15","mins":120,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 3","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":34,"date":"2027-01-16","mins":120,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 3","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":35,"date":"2027-01-17","mins":120,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 3","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":36,"date":"2027-01-18","mins":120,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 3","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":37,"date":"2027-01-19","mins":120,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 3","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":38,"date":"2027-01-20","mins":120,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 3","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":39,"date":"2027-01-21","mins":120,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 3","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":40,"date":"2027-01-22","mins":120,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 3","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":41,"date":"2027-01-23","mins":120,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 3","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":42,"date":"2027-01-24","mins":120,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 3","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":43,"date":"2027-01-25","mins":150,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 4","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":44,"date":"2027-01-26","mins":150,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 4","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":45,"date":"2027-01-27","mins":150,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 4","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":46,"date":"2027-01-28","mins":150,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 4","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":47,"date":"2027-01-29","mins":150,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 4","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":48,"date":"2027-01-30","mins":150,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 4","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":49,"date":"2027-01-31","mins":150,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 4","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":50,"date":"2027-02-01","mins":150,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 4","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":51,"date":"2027-02-02","mins":150,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 4","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":52,"date":"2027-02-03","mins":150,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 4","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":53,"date":"2027-02-04","mins":150,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 4","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":54,"date":"2027-02-05","mins":150,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 4","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":55,"date":"2027-02-06","mins":150,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 4","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":56,"date":"2027-02-07","mins":150,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 4","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":57,"date":"2027-02-08","mins":180,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 5","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":58,"date":"2027-02-09","mins":180,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 5","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":59,"date":"2027-02-10","mins":180,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 5","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":60,"date":"2027-02-11","mins":180,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 5","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":61,"date":"2027-02-12","mins":180,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 5","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":62,"date":"2027-02-13","mins":180,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 5","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":63,"date":"2027-02-14","mins":180,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 5","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":64,"date":"2027-02-15","mins":180,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 5","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":65,"date":"2027-02-16","mins":180,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 5","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":66,"date":"2027-02-17","mins":180,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 5","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":67,"date":"2027-02-18","mins":180,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 5","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":68,"date":"2027-02-19","mins":180,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 5","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":69,"date":"2027-02-20","mins":180,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 5","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":70,"date":"2027-02-21","mins":180,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 5","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":71,"date":"2027-02-22","mins":210,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 6","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":72,"date":"2027-02-23","mins":210,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 6","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":73,"date":"2027-02-24","mins":210,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 6","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":74,"date":"2027-02-25","mins":210,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 6","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":75,"date":"2027-02-26","mins":210,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 6","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":76,"date":"2027-02-27","mins":210,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 6","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":77,"date":"2027-02-28","mins":210,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 6","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":78,"date":"2027-03-01","mins":210,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 6","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":79,"date":"2027-03-02","mins":210,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 6","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":80,"date":"2027-03-03","mins":210,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 6","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":81,"date":"2027-03-04","mins":210,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 6","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":82,"date":"2027-03-05","mins":210,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 6","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":83,"date":"2027-03-06","mins":210,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 6","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":84,"date":"2027-03-07","mins":210,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 6","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":85,"date":"2027-03-08","mins":240,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 7","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":86,"date":"2027-03-09","mins":240,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 7","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":87,"date":"2027-03-10","mins":240,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 7","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":88,"date":"2027-03-11","mins":240,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 7","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":89,"date":"2027-03-12","mins":240,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 7","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":90,"date":"2027-03-13","mins":240,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 7","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":91,"date":"2027-03-14","mins":240,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 7","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":92,"date":"2027-03-15","mins":240,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 7","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":93,"date":"2027-03-16","mins":240,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 7","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":94,"date":"2027-03-17","mins":240,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 7","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":95,"date":"2027-03-18","mins":240,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 7","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":96,"date":"2027-03-19","mins":240,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 7","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":97,"date":"2027-03-20","mins":240,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 7","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":98,"date":"2027-03-21","mins":240,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 7","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Unbroken sitting"},{"day":99,"date":"2027-03-22","mins":270,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 8","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":100,"date":"2027-03-23","mins":270,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 8","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":101,"date":"2027-03-24","mins":270,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 8","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":102,"date":"2027-03-25","mins":270,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 8","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":103,"date":"2027-03-26","mins":270,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 8","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":104,"date":"2027-03-27","mins":270,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 8","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":105,"date":"2027-03-28","mins":270,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 8","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":106,"date":"2027-03-29","mins":270,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 8","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":107,"date":"2027-03-30","mins":270,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 8","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":108,"date":"2027-03-31","mins":270,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 8","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":109,"date":"2027-04-01","mins":270,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 8","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":110,"date":"2027-04-02","mins":270,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 8","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":111,"date":"2027-04-03","mins":270,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 8","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":112,"date":"2027-04-04","mins":270,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 8","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":113,"date":"2027-04-05","mins":300,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 9","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":114,"date":"2027-04-06","mins":300,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 9","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":115,"date":"2027-04-07","mins":300,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 9","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":116,"date":"2027-04-08","mins":300,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 9","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":117,"date":"2027-04-09","mins":300,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 9","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":118,"date":"2027-04-10","mins":300,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 9","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":119,"date":"2027-04-11","mins":300,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 9","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":120,"date":"2027-04-12","mins":300,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 9","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":121,"date":"2027-04-13","mins":300,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 9","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":122,"date":"2027-04-14","mins":300,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 9","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":123,"date":"2027-04-15","mins":300,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 9","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":124,"date":"2027-04-16","mins":300,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 9","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":125,"date":"2027-04-17","mins":300,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 9","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":126,"date":"2027-04-18","mins":300,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 9","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":127,"date":"2027-04-19","mins":330,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 10","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":128,"date":"2027-04-20","mins":330,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 10","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":129,"date":"2027-04-21","mins":330,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 10","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":130,"date":"2027-04-22","mins":330,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 10","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":131,"date":"2027-04-23","mins":330,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 10","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":132,"date":"2027-04-24","mins":330,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 10","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":133,"date":"2027-04-25","mins":330,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 10","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":134,"date":"2027-04-26","mins":330,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 10","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":135,"date":"2027-04-27","mins":330,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 10","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":136,"date":"2027-04-28","mins":330,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 10","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":137,"date":"2027-04-29","mins":330,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 10","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":138,"date":"2027-04-30","mins":330,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 10","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":139,"date":"2027-05-01","mins":330,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 10","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":140,"date":"2027-05-02","mins":330,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 10","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":141,"date":"2027-05-03","mins":360,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 11","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":142,"date":"2027-05-04","mins":360,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 11","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":143,"date":"2027-05-05","mins":360,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 11","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":144,"date":"2027-05-06","mins":360,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 11","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":145,"date":"2027-05-07","mins":360,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 11","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":146,"date":"2027-05-08","mins":360,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 11","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":147,"date":"2027-05-09","mins":360,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 11","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":148,"date":"2027-05-10","mins":360,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 11","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":149,"date":"2027-05-11","mins":360,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 11","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":150,"date":"2027-05-12","mins":360,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 11","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":151,"date":"2027-05-13","mins":360,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 11","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":152,"date":"2027-05-14","mins":360,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 11","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":153,"date":"2027-05-15","mins":360,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 11","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":154,"date":"2027-05-16","mins":360,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 11","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":155,"date":"2027-05-17","mins":390,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 12","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":156,"date":"2027-05-18","mins":390,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 12","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":157,"date":"2027-05-19","mins":390,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 12","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":158,"date":"2027-05-20","mins":390,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 12","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":159,"date":"2027-05-21","mins":390,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 12","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":160,"date":"2027-05-22","mins":390,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 12","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":161,"date":"2027-05-23","mins":390,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 12","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":162,"date":"2027-05-24","mins":390,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 12","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":163,"date":"2027-05-25","mins":390,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 12","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":164,"date":"2027-05-26","mins":390,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 12","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":165,"date":"2027-05-27","mins":390,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 12","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":166,"date":"2027-05-28","mins":390,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 12","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":167,"date":"2027-05-29","mins":390,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 12","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":168,"date":"2027-05-30","mins":390,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 12","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"One 10m midpoint break"},{"day":169,"date":"2027-05-31","mins":420,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 13","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":170,"date":"2027-06-01","mins":420,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 13","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":171,"date":"2027-06-02","mins":420,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 13","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":172,"date":"2027-06-03","mins":420,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 13","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":173,"date":"2027-06-04","mins":420,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 13","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":174,"date":"2027-06-05","mins":420,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 13","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":175,"date":"2027-06-06","mins":420,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 13","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":176,"date":"2027-06-07","mins":420,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 13","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":177,"date":"2027-06-08","mins":420,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 13","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":178,"date":"2027-06-09","mins":420,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 13","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":179,"date":"2027-06-10","mins":420,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 13","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":180,"date":"2027-06-11","mins":420,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 13","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":181,"date":"2027-06-12","mins":420,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 13","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":182,"date":"2027-06-13","mins":420,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 13","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":183,"date":"2027-06-14","mins":450,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 14","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":184,"date":"2027-06-15","mins":450,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 14","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":185,"date":"2027-06-16","mins":450,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 14","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":186,"date":"2027-06-17","mins":450,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 14","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":187,"date":"2027-06-18","mins":450,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 14","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":188,"date":"2027-06-19","mins":450,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 14","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":189,"date":"2027-06-20","mins":450,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 14","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":190,"date":"2027-06-21","mins":450,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 14","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":191,"date":"2027-06-22","mins":450,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 14","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":192,"date":"2027-06-23","mins":450,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 14","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":193,"date":"2027-06-24","mins":450,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 14","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":194,"date":"2027-06-25","mins":450,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 14","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":195,"date":"2027-06-26","mins":450,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 14","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":196,"date":"2027-06-27","mins":450,"stage":"Stage 1: 3+0 Build-Up","label":"Phase 14","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"No breaks (8h prep)"},{"day":197,"date":"2027-06-28","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 1 (Day 1/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":198,"date":"2027-06-29","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 1 (Day 2/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":199,"date":"2027-06-30","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 1 (Day 3/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":200,"date":"2027-07-01","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 1 (Day 4/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":201,"date":"2027-07-02","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 1 (Day 5/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":202,"date":"2027-07-03","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 1 (Day 6/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":203,"date":"2027-07-04","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 1 (Day 7/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":204,"date":"2027-07-05","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 1 (Day 8/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":205,"date":"2027-07-06","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 1 (Day 9/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":206,"date":"2027-07-07","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 1 (Day 10/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":207,"date":"2027-07-08","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 2 (Day 11/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":208,"date":"2027-07-09","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 2 (Day 12/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":209,"date":"2027-07-10","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 2 (Day 13/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":210,"date":"2027-07-11","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 2 (Day 14/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":211,"date":"2027-07-12","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 2 (Day 15/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":212,"date":"2027-07-13","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 2 (Day 16/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":213,"date":"2027-07-14","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 2 (Day 17/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":214,"date":"2027-07-15","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 2 (Day 18/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":215,"date":"2027-07-16","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 2 (Day 19/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":216,"date":"2027-07-17","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 2 (Day 20/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":217,"date":"2027-07-18","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 3 (Day 21/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":218,"date":"2027-07-19","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 3 (Day 22/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":219,"date":"2027-07-20","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 3 (Day 23/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":220,"date":"2027-07-21","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 3 (Day 24/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":221,"date":"2027-07-22","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 3 (Day 25/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":222,"date":"2027-07-23","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 3 (Day 26/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":223,"date":"2027-07-24","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 3 (Day 27/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":224,"date":"2027-07-25","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 3 (Day 28/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":225,"date":"2027-07-26","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 3 (Day 29/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":226,"date":"2027-07-27","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 3 (Day 30/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":227,"date":"2027-07-28","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 4 (Day 31/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":228,"date":"2027-07-29","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 4 (Day 32/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":229,"date":"2027-07-30","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 4 (Day 33/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":230,"date":"2027-07-31","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 4 (Day 34/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":231,"date":"2027-08-01","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 4 (Day 35/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":232,"date":"2027-08-02","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 4 (Day 36/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":233,"date":"2027-08-03","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 4 (Day 37/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":234,"date":"2027-08-04","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 4 (Day 38/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":235,"date":"2027-08-05","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 4 (Day 39/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":236,"date":"2027-08-06","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 4 (Day 40/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":237,"date":"2027-08-07","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 5 (Day 41/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":238,"date":"2027-08-08","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 5 (Day 42/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":239,"date":"2027-08-09","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 5 (Day 43/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":240,"date":"2027-08-10","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 5 (Day 44/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":241,"date":"2027-08-11","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 5 (Day 45/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":242,"date":"2027-08-12","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 5 (Day 46/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":243,"date":"2027-08-13","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 5 (Day 47/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":244,"date":"2027-08-14","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 5 (Day 48/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":245,"date":"2027-08-15","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 5 (Day 49/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":246,"date":"2027-08-16","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 5 (Day 50/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":247,"date":"2027-08-17","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 6 (Day 51/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":248,"date":"2027-08-18","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 6 (Day 52/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":249,"date":"2027-08-19","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 6 (Day 53/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":250,"date":"2027-08-20","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 6 (Day 54/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":251,"date":"2027-08-21","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 6 (Day 55/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":252,"date":"2027-08-22","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 6 (Day 56/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":253,"date":"2027-08-23","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 6 (Day 57/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":254,"date":"2027-08-24","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 6 (Day 58/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":255,"date":"2027-08-25","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 6 (Day 59/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":256,"date":"2027-08-26","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 6 (Day 60/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":257,"date":"2027-08-27","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 7 (Day 61/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":258,"date":"2027-08-28","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 7 (Day 62/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":259,"date":"2027-08-29","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 7 (Day 63/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":260,"date":"2027-08-30","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 7 (Day 64/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":261,"date":"2027-08-31","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 7 (Day 65/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":262,"date":"2027-09-01","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 7 (Day 66/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":263,"date":"2027-09-02","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 7 (Day 67/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":264,"date":"2027-09-03","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 7 (Day 68/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":265,"date":"2027-09-04","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 7 (Day 69/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":266,"date":"2027-09-05","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 7 (Day 70/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":267,"date":"2027-09-06","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 8 (Day 71/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":268,"date":"2027-09-07","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 8 (Day 72/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":269,"date":"2027-09-08","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 8 (Day 73/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":270,"date":"2027-09-09","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 8 (Day 74/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":271,"date":"2027-09-10","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 8 (Day 75/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":272,"date":"2027-09-11","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 8 (Day 76/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":273,"date":"2027-09-12","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 8 (Day 77/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":274,"date":"2027-09-13","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 8 (Day 78/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":275,"date":"2027-09-14","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 8 (Day 79/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":276,"date":"2027-09-15","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 8 (Day 80/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":277,"date":"2027-09-16","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 9 (Day 81/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":278,"date":"2027-09-17","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 9 (Day 82/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":279,"date":"2027-09-18","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 9 (Day 83/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":280,"date":"2027-09-19","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 9 (Day 84/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":281,"date":"2027-09-20","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 9 (Day 85/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":282,"date":"2027-09-21","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 9 (Day 86/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":283,"date":"2027-09-22","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 9 (Day 87/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":284,"date":"2027-09-23","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 9 (Day 88/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":285,"date":"2027-09-24","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 9 (Day 89/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":286,"date":"2027-09-25","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 9 (Day 90/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":287,"date":"2027-09-26","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 10 (Day 91/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":288,"date":"2027-09-27","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 10 (Day 92/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":289,"date":"2027-09-28","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 10 (Day 93/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":290,"date":"2027-09-29","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 10 (Day 94/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":291,"date":"2027-09-30","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 10 (Day 95/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":292,"date":"2027-10-01","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 10 (Day 96/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":293,"date":"2027-10-02","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 10 (Day 97/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":294,"date":"2027-10-03","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 10 (Day 98/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":295,"date":"2027-10-04","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 10 (Day 99/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":296,"date":"2027-10-05","mins":480,"stage":"Stage 2: 100-Day 3+0 Campaign","label":"SB Block 10 (Day 100/100)","comp":"superblitz","tc":"3+0 Superblitz","breakRule":"Single consecutive sitting (8h)"},{"day":297,"date":"2027-10-06","mins":0,"stage":"Stage 3: Transition Buffer","label":"Buffer Day B-1","comp":"buffer","tc":"Buffer / Recovery","breakRule":"Open / Discretionary recovery"},{"day":298,"date":"2027-10-07","mins":0,"stage":"Stage 3: Transition Buffer","label":"Buffer Day B-2","comp":"buffer","tc":"Buffer / Recovery","breakRule":"Open / Discretionary recovery"},{"day":299,"date":"2027-10-08","mins":0,"stage":"Stage 3: Transition Buffer","label":"Buffer Day B-3","comp":"buffer","tc":"Buffer / Recovery","breakRule":"Open / Discretionary recovery"},{"day":300,"date":"2027-10-09","mins":0,"stage":"Stage 3: Transition Buffer","label":"Buffer Day B-4","comp":"buffer","tc":"Buffer / Recovery","breakRule":"Open / Discretionary recovery"},{"day":301,"date":"2027-10-10","mins":0,"stage":"Stage 3: Transition Buffer","label":"Buffer Day B-5","comp":"buffer","tc":"Buffer / Recovery","breakRule":"Open / Discretionary recovery"},{"day":302,"date":"2027-10-11","mins":0,"stage":"Stage 3: Transition Buffer","label":"Buffer Day B-6","comp":"buffer","tc":"Buffer / Recovery","breakRule":"Open / Discretionary recovery"},{"day":303,"date":"2027-10-12","mins":0,"stage":"Stage 3: Transition Buffer","label":"Buffer Day B-7","comp":"buffer","tc":"Buffer / Recovery","breakRule":"Open / Discretionary recovery"},{"day":304,"date":"2027-10-13","mins":0,"stage":"Stage 3: Transition Buffer","label":"Buffer Day B-8","comp":"buffer","tc":"Buffer / Recovery","breakRule":"Open / Discretionary recovery"},{"day":305,"date":"2027-10-14","mins":0,"stage":"Stage 3: Transition Buffer","label":"Buffer Day B-9","comp":"buffer","tc":"Buffer / Recovery","breakRule":"Open / Discretionary recovery"},{"day":306,"date":"2027-10-15","mins":0,"stage":"Stage 3: Transition Buffer","label":"Buffer Day B-10","comp":"buffer","tc":"Buffer / Recovery","breakRule":"Open / Discretionary recovery"},{"day":307,"date":"2027-10-16","mins":0,"stage":"Stage 3: Transition Buffer","label":"Buffer Day B-11","comp":"buffer","tc":"Buffer / Recovery","breakRule":"Open / Discretionary recovery"},{"day":308,"date":"2027-10-17","mins":0,"stage":"Stage 3: Transition Buffer","label":"Buffer Day B-12","comp":"buffer","tc":"Buffer / Recovery","breakRule":"Open / Discretionary recovery"},{"day":309,"date":"2027-10-18","mins":0,"stage":"Stage 3: Transition Buffer","label":"Buffer Day B-13","comp":"buffer","tc":"Buffer / Recovery","breakRule":"Open / Discretionary recovery"},{"day":310,"date":"2027-10-19","mins":0,"stage":"Stage 3: Transition Buffer","label":"Buffer Day B-14","comp":"buffer","tc":"Buffer / Recovery","breakRule":"Open / Discretionary recovery"},{"day":311,"date":"2027-10-20","mins":360,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R1 (R-1)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":312,"date":"2027-10-21","mins":360,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R1 (R-2)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":313,"date":"2027-10-22","mins":360,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R1 (R-3)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":314,"date":"2027-10-23","mins":360,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R1 (R-4)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":315,"date":"2027-10-24","mins":360,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R1 (R-5)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":316,"date":"2027-10-25","mins":360,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R1 (R-6)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":317,"date":"2027-10-26","mins":360,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R1 (R-7)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":318,"date":"2027-10-27","mins":360,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R1 (R-8)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":319,"date":"2027-10-28","mins":360,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R1 (R-9)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":320,"date":"2027-10-29","mins":360,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R1 (R-10)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":321,"date":"2027-10-30","mins":360,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R1 (R-11)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":322,"date":"2027-10-31","mins":360,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R1 (R-12)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":323,"date":"2027-11-01","mins":360,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R1 (R-13)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":324,"date":"2027-11-02","mins":360,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R1 (R-14)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":325,"date":"2027-11-03","mins":360,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R1 (R-15)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":326,"date":"2027-11-04","mins":390,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R2 (R-16)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":327,"date":"2027-11-05","mins":390,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R2 (R-17)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":328,"date":"2027-11-06","mins":390,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R2 (R-18)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":329,"date":"2027-11-07","mins":390,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R2 (R-19)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":330,"date":"2027-11-08","mins":390,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R2 (R-20)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":331,"date":"2027-11-09","mins":390,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R2 (R-21)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":332,"date":"2027-11-10","mins":390,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R2 (R-22)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":333,"date":"2027-11-11","mins":390,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R2 (R-23)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":334,"date":"2027-11-12","mins":390,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R2 (R-24)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":335,"date":"2027-11-13","mins":390,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R2 (R-25)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":336,"date":"2027-11-14","mins":390,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R2 (R-26)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":337,"date":"2027-11-15","mins":390,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R2 (R-27)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":338,"date":"2027-11-16","mins":390,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R2 (R-28)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":339,"date":"2027-11-17","mins":390,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R2 (R-29)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":340,"date":"2027-11-18","mins":390,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R2 (R-30)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":341,"date":"2027-11-19","mins":420,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R3 (R-31)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":342,"date":"2027-11-20","mins":420,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R3 (R-32)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":343,"date":"2027-11-21","mins":420,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R3 (R-33)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":344,"date":"2027-11-22","mins":420,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R3 (R-34)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":345,"date":"2027-11-23","mins":420,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R3 (R-35)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":346,"date":"2027-11-24","mins":420,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R3 (R-36)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":347,"date":"2027-11-25","mins":420,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R3 (R-37)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":348,"date":"2027-11-26","mins":420,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R3 (R-38)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":349,"date":"2027-11-27","mins":420,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R3 (R-39)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":350,"date":"2027-11-28","mins":420,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R3 (R-40)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":351,"date":"2027-11-29","mins":420,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R3 (R-41)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":352,"date":"2027-11-30","mins":420,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R3 (R-42)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":353,"date":"2027-12-01","mins":420,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R3 (R-43)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":354,"date":"2027-12-02","mins":420,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R3 (R-44)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":355,"date":"2027-12-03","mins":420,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R3 (R-45)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":356,"date":"2027-12-04","mins":450,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R4 (R-46)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":357,"date":"2027-12-05","mins":450,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R4 (R-47)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":358,"date":"2027-12-06","mins":450,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R4 (R-48)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":359,"date":"2027-12-07","mins":450,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R4 (R-49)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":360,"date":"2027-12-08","mins":450,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R4 (R-50)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":361,"date":"2027-12-09","mins":450,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R4 (R-51)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":362,"date":"2027-12-10","mins":450,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R4 (R-52)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":363,"date":"2027-12-11","mins":450,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R4 (R-53)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":364,"date":"2027-12-12","mins":450,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R4 (R-54)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":365,"date":"2027-12-13","mins":450,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R4 (R-55)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":366,"date":"2027-12-14","mins":450,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R4 (R-56)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":367,"date":"2027-12-15","mins":450,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R4 (R-57)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":368,"date":"2027-12-16","mins":450,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R4 (R-58)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":369,"date":"2027-12-17","mins":450,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R4 (R-59)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":370,"date":"2027-12-18","mins":450,"stage":"Stage 4: 10+0 Rapid Build-Up","label":"Rapid Phase R4 (R-60)","comp":"rapid","tc":"10+0 Rapid","breakRule":"One optional 10m midpoint break"},{"day":371,"date":"2027-12-19","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 1 (Day 1/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":372,"date":"2027-12-20","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 1 (Day 2/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":373,"date":"2027-12-21","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 1 (Day 3/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":374,"date":"2027-12-22","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 1 (Day 4/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":375,"date":"2027-12-23","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 1 (Day 5/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":376,"date":"2027-12-24","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 1 (Day 6/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":377,"date":"2027-12-25","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 1 (Day 7/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":378,"date":"2027-12-26","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 1 (Day 8/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":379,"date":"2027-12-27","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 1 (Day 9/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":380,"date":"2027-12-28","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 1 (Day 10/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":381,"date":"2027-12-29","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 2 (Day 11/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":382,"date":"2027-12-30","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 2 (Day 12/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":383,"date":"2027-12-31","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 2 (Day 13/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":384,"date":"2028-01-01","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 2 (Day 14/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":385,"date":"2028-01-02","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 2 (Day 15/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":386,"date":"2028-01-03","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 2 (Day 16/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":387,"date":"2028-01-04","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 2 (Day 17/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":388,"date":"2028-01-05","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 2 (Day 18/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":389,"date":"2028-01-06","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 2 (Day 19/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":390,"date":"2028-01-07","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 2 (Day 20/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":391,"date":"2028-01-08","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 3 (Day 21/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":392,"date":"2028-01-09","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 3 (Day 22/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":393,"date":"2028-01-10","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 3 (Day 23/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":394,"date":"2028-01-11","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 3 (Day 24/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":395,"date":"2028-01-12","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 3 (Day 25/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":396,"date":"2028-01-13","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 3 (Day 26/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":397,"date":"2028-01-14","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 3 (Day 27/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":398,"date":"2028-01-15","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 3 (Day 28/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":399,"date":"2028-01-16","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 3 (Day 29/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":400,"date":"2028-01-17","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 3 (Day 30/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":401,"date":"2028-01-18","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 4 (Day 31/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":402,"date":"2028-01-19","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 4 (Day 32/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":403,"date":"2028-01-20","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 4 (Day 33/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":404,"date":"2028-01-21","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 4 (Day 34/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":405,"date":"2028-01-22","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 4 (Day 35/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":406,"date":"2028-01-23","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 4 (Day 36/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":407,"date":"2028-01-24","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 4 (Day 37/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":408,"date":"2028-01-25","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 4 (Day 38/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":409,"date":"2028-01-26","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 4 (Day 39/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":410,"date":"2028-01-27","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 4 (Day 40/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":411,"date":"2028-01-28","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 5 (Day 41/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":412,"date":"2028-01-29","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 5 (Day 42/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":413,"date":"2028-01-30","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 5 (Day 43/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":414,"date":"2028-01-31","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 5 (Day 44/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":415,"date":"2028-02-01","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 5 (Day 45/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":416,"date":"2028-02-02","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 5 (Day 46/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":417,"date":"2028-02-03","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 5 (Day 47/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":418,"date":"2028-02-04","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 5 (Day 48/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":419,"date":"2028-02-05","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 5 (Day 49/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":420,"date":"2028-02-06","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 5 (Day 50/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":421,"date":"2028-02-07","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 6 (Day 51/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":422,"date":"2028-02-08","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 6 (Day 52/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":423,"date":"2028-02-09","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 6 (Day 53/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":424,"date":"2028-02-10","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 6 (Day 54/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":425,"date":"2028-02-11","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 6 (Day 55/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":426,"date":"2028-02-12","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 6 (Day 56/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":427,"date":"2028-02-13","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 6 (Day 57/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":428,"date":"2028-02-14","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 6 (Day 58/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":429,"date":"2028-02-15","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 6 (Day 59/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":430,"date":"2028-02-16","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 6 (Day 60/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":431,"date":"2028-02-17","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 7 (Day 61/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":432,"date":"2028-02-18","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 7 (Day 62/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":433,"date":"2028-02-19","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 7 (Day 63/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":434,"date":"2028-02-20","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 7 (Day 64/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":435,"date":"2028-02-21","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 7 (Day 65/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":436,"date":"2028-02-22","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 7 (Day 66/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":437,"date":"2028-02-23","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 7 (Day 67/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":438,"date":"2028-02-24","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 7 (Day 68/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":439,"date":"2028-02-25","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 7 (Day 69/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":440,"date":"2028-02-26","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 7 (Day 70/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":441,"date":"2028-02-27","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 8 (Day 71/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":442,"date":"2028-02-28","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 8 (Day 72/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":443,"date":"2028-02-29","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 8 (Day 73/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":444,"date":"2028-03-01","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 8 (Day 74/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":445,"date":"2028-03-02","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 8 (Day 75/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":446,"date":"2028-03-03","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 8 (Day 76/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":447,"date":"2028-03-04","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 8 (Day 77/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":448,"date":"2028-03-05","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 8 (Day 78/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":449,"date":"2028-03-06","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 8 (Day 79/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":450,"date":"2028-03-07","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 8 (Day 80/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":451,"date":"2028-03-08","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 9 (Day 81/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":452,"date":"2028-03-09","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 9 (Day 82/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":453,"date":"2028-03-10","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 9 (Day 83/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":454,"date":"2028-03-11","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 9 (Day 84/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":455,"date":"2028-03-12","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 9 (Day 85/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":456,"date":"2028-03-13","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 9 (Day 86/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":457,"date":"2028-03-14","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 9 (Day 87/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":458,"date":"2028-03-15","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 9 (Day 88/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":459,"date":"2028-03-16","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 9 (Day 89/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":460,"date":"2028-03-17","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 9 (Day 90/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":461,"date":"2028-03-18","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 10 (Day 91/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":462,"date":"2028-03-19","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 10 (Day 92/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":463,"date":"2028-03-20","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 10 (Day 93/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":464,"date":"2028-03-21","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 10 (Day 94/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":465,"date":"2028-03-22","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 10 (Day 95/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":466,"date":"2028-03-23","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 10 (Day 96/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":467,"date":"2028-03-24","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 10 (Day 97/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":468,"date":"2028-03-25","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 10 (Day 98/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":469,"date":"2028-03-26","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 10 (Day 99/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"},{"day":470,"date":"2028-03-27","mins":480,"stage":"Stage 5: 100-Day 10+0 Campaign","label":"RP Block 10 (Day 100/100)","comp":"rapid","tc":"10+0 Rapid","breakRule":"Single consecutive sitting + 3D board"}];
+  const SCHEDULE_MAP = {};
+  SCHEDULE.forEach(item => { SCHEDULE_MAP[item.date] = item; });
+
+  const STORAGE_KEY = "chess_470_superplan_v1";
+  let bakedList = [];
+  try {
+    bakedList = JSON.parse(document.getElementById("baked-progress-data").textContent || "[]");
+  } catch (e) {
+    bakedList = [];
+  }
+
+  let savedList = null;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) savedList = JSON.parse(raw);
+  } catch (e) {
+    savedList = null;
+  }
+
+  const completedSet = new Set(Array.isArray(savedList) && savedList.length >= bakedList.length ? savedList : bakedList);
+
+  function persistToLocal() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(completedSet).sort()));
+    } catch (e) {}
+  }
+
+  function formatHours(mins) {
+    if (mins === 0) return "0h (Buffer)";
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return m === 0 ? (h + "h 00m") : (h + "h " + m + "m");
+  }
+
+  function formatDecHours(mins) {
+    return (mins / 60).toFixed(1) + "h";
+  }
+
+  function getLocalTodayISO() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + d;
+  }
+
+  let currentFilter = "all";
+  const todayISO = getLocalTodayISO();
+  let viewYear = 2026;
+  let viewMonth = 11; // 0-indexed: 11 = December
+
+  if (SCHEDULE_MAP[todayISO]) {
+    const parts = todayISO.split("-");
+    viewYear = parseInt(parts[0], 10);
+    viewMonth = parseInt(parts[1], 10) - 1;
+  }
+
+  function updateStats() {
+    let doneDays = 0;
+    let totalMins = 0;
+    let sbMins = 0;
+    let rpMins = 0;
+
+    completedSet.forEach(dateStr => {
+      const entry = SCHEDULE_MAP[dateStr];
+      if (entry) {
+        doneDays += 1;
+        totalMins += entry.mins;
+        if (entry.comp === "superblitz") sbMins += entry.mins;
+        if (entry.comp === "rapid") rpMins += entry.mins;
+      }
+    });
+
+    const totHrs = totalMins / 60;
+    const sbHrs = sbMins / 60;
+    const rpHrs = rpMins / 60;
+
+    document.getElementById("days-done-val").textContent = doneDays + " / 470";
+    document.getElementById("days-done-pct").textContent = ((doneDays / 470) * 100).toFixed(1) + "% of 470 days";
+
+    document.getElementById("hours-done-val").textContent = totHrs.toFixed(1) + "h / 2,838h";
+    document.getElementById("hours-rem-hint").textContent = Math.max(0, 2838 - totHrs).toFixed(1) + "h remaining";
+
+    const totPct = Math.min(100, (totHrs / 2838) * 100);
+    const sbPct = Math.min(100, (sbHrs / 1633) * 100);
+    const rpPct = Math.min(100, (rpHrs / 1205) * 100);
+
+    document.getElementById("tot-bar-text").textContent = totHrs.toFixed(1) + "h / 2,838h (" + totPct.toFixed(1) + "%)";
+    document.getElementById("tot-bar-fill").style.width = totPct + "%";
+
+    document.getElementById("sb-bar-text").textContent = sbHrs.toFixed(1) + "h / 1,633h (" + sbPct.toFixed(1) + "%)";
+    document.getElementById("sb-bar-fill").style.width = sbPct + "%";
+
+    document.getElementById("rp-bar-text").textContent = rpHrs.toFixed(1) + "h / 1,205h (" + rpPct.toFixed(1) + "%)";
+    document.getElementById("rp-bar-fill").style.width = rpPct + "%";
+
+    const todayEntry = SCHEDULE_MAP[todayISO] || SCHEDULE[0];
+    document.getElementById("program-day").textContent = "Day " + todayEntry.day + " / 470";
+    document.getElementById("current-stage-hint").textContent = todayEntry.stage + " • " + todayEntry.label;
+
+    const isTodayDone = completedSet.has(todayEntry.date);
+    document.getElementById("today-title").textContent =
+      "Day " + todayEntry.day + " (" + todayEntry.date + ") — Target: " + formatHours(todayEntry.mins) + " (" + todayEntry.tc + ")";
+    document.getElementById("today-sub").textContent =
+      todayEntry.stage + " | " + todayEntry.label + " | Protocol: " + todayEntry.breakRule;
+
+    const btnToday = document.getElementById("btn-toggle-today");
+    btnToday.textContent = isTodayDone ? "Completed (Click to Undo)" : "Mark Day " + todayEntry.day + " Done";
+    btnToday.className = isTodayDone ? "primary" : "blue";
+  }
+
+  function renderCalendar() {
+    const monthNames = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    document.getElementById("month-title").textContent = monthNames[viewMonth] + " " + viewYear;
+
+    const grid = document.getElementById("days-grid");
+    grid.innerHTML = "";
+
+    const firstDay = new Date(viewYear, viewMonth, 1);
+    const startWeekday = (firstDay.getDay() + 6) % 7; // Monday = 0
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+    for (let i = 0; i < startWeekday; i++) {
+      const empty = document.createElement("div");
+      empty.className = "day-cell empty";
+      grid.appendChild(empty);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = viewYear + "-" + String(viewMonth + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+      const entry = SCHEDULE_MAP[iso];
+      if (!entry) {
+        const out = document.createElement("div");
+        out.className = "day-cell empty";
+        out.innerHTML = '<div class="cell-top"><span style="color:#475569">' + d + '</span></div><div class="cell-sub">Outside 470d</div>';
+        grid.appendChild(out);
+        continue;
       }
 
-      function formatISO(dateObj) {
-        var y = dateObj.getFullYear();
-        var m = String(dateObj.getMonth() + 1).padStart(2, "0");
-        var d = String(dateObj.getDate()).padStart(2, "0");
-        return y + "-" + m + "-" + d;
-      }
+      const isDone = completedSet.has(iso);
+      const isToday = (iso === todayISO);
+      const dimmed = (currentFilter !== "all" && entry.comp !== currentFilter);
 
-      var startDate = makeLocalDate(START_YEAR, START_MONTH, START_DAY);
-      var endDate = makeLocalDate(END_YEAR, END_MONTH, END_DAY);
+      const cell = document.createElement("div");
+      cell.className = "day-cell comp-" + entry.comp + (isDone ? " completed" : "") + (isToday ? " today" : "") + (dimmed ? " dimmed" : "");
+      cell.innerHTML =
+        '<div class="cell-top"><span>' + d + '</span><span class="p-tag">Day ' + entry.day + '</span></div>' +
+        '<div class="cell-mid"><span class="hrs-badge">' + formatHours(entry.mins) + '</span></div>' +
+        '<div class="cell-sub" title="' + entry.label + '">' + entry.label + '</div>' +
+        '<div class="cell-bot"><span>' + (isDone ? "DONE" : "PENDING") + '</span><span class="check-box">' + (isDone ? "✓" : "") + '</span></div>';
 
-      var scheduleMap = {};
-      var trainingDayCount = 0;
-
-      for (var i = 0; i < TOTAL_DAYS; i++) {
-        var cur = makeLocalDate(START_YEAR, START_MONTH, START_DAY + i);
-        var iso = formatISO(cur);
-        var isBuffer = ((i + 1) % 7 === 0);
-        if (!isBuffer) {
-          trainingDayCount++;
-        }
-        scheduleMap[iso] = {
-          iso: iso,
-          dayNum: i + 1,
-          isBuffer: isBuffer
-        };
-      }
-
-      var hoursPerTrainingDay = TOTAL_HOURS / trainingDayCount;
-      var blitzPerTrainingDay = BLITZ_HOURS / trainingDayCount;
-      var rapidPerTrainingDay = RAPID_HOURS / trainingDayCount;
-
-      function getBakedDates() {
-        try {
-          var el = document.getElementById("baked-progress-data");
-          if (el && el.textContent) {
-            var parsed = JSON.parse(el.textContent.trim());
-            if (Array.isArray(parsed)) {
-              return parsed;
-            }
-          }
-        } catch (e) {}
-        return ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19"];
-      }
-
-      function loadCompletedSet() {
-        var baked = getBakedDates();
-        var set = new Set(baked);
-        try {
-          var stored = localStorage.getItem(STORAGE_KEY);
-          if (stored) {
-            var arr = JSON.parse(stored);
-            if (Array.isArray(arr)) {
-              arr.forEach(function (d) {
-                if (scheduleMap[d]) {
-                  set.add(d);
-                }
-              });
-            }
-          }
-        } catch (e) {}
-        return set;
-      }
-
-      var completedSet = loadCompletedSet();
-      var currentFilter = "all";
-      var hasUnsavedToFile = false;
-
-      var nowInit = new Date();
-      var viewYear = nowInit.getFullYear();
-      var viewMonth = nowInit.getMonth();
-      if (viewYear < 2026 || (viewYear === 2026 && viewMonth < 11)) {
-        viewYear = 2026;
-        viewMonth = 11;
-      } else if (viewYear > 2028 || (viewYear === 2028 && viewMonth > 2)) {
-        viewYear = 2028;
-        viewMonth = 2;
-      }
-
-      function persistToBrowser() {
-        var arr = Array.from(completedSet).sort();
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
-        } catch (e) {}
-      }
-
-      function setUnsavedState(unsaved) {
-        hasUnsavedToFile = unsaved;
-        var badge = document.getElementById("save-status");
-        if (unsaved) {
-          badge.textContent = "Saved in browser (not yet exported to file)";
-          badge.classList.add("unsaved");
-        } else {
-          badge.textContent = "All changes saved";
-          badge.classList.remove("unsaved");
-        }
-      }
-
-      function updateStats() {
-        var totalCompleted = 0;
-        var completedTraining = 0;
-        var completedBuffer = 0;
-
-        completedSet.forEach(function (iso) {
-          var info = scheduleMap[iso];
-          if (info) {
-            totalCompleted++;
-            if (info.isBuffer) {
-              completedBuffer++;
-            } else {
-              completedTraining++;
-            }
-          }
-        });
-
-        var doneHours = Math.min(TOTAL_HOURS, Math.round(completedTraining * hoursPerTrainingDay));
-        var doneBlitz = Math.min(BLITZ_HOURS, Math.round(completedTraining * blitzPerTrainingDay));
-        var doneRapid = Math.min(RAPID_HOURS, Math.round(completedTraining * rapidPerTrainingDay));
-        var pct = Math.min(100, Math.round((totalCompleted / TOTAL_DAYS) * 100));
-
-        document.getElementById("completed-days-text").textContent =
-          totalCompleted + " / " + TOTAL_DAYS + " days checked off (" + pct + "%)";
-        document.getElementById("hours-counter").textContent =
-          doneHours.toLocaleString() + " / " + TOTAL_HOURS.toLocaleString() + " hrs";
-        document.getElementById("hours-bar").style.width =
-          Math.min(100, (doneHours / TOTAL_HOURS) * 100) + "%";
-
-        document.getElementById("stat-all").textContent =
-          doneHours.toLocaleString() + " / " + TOTAL_HOURS.toLocaleString() + "h";
-        document.getElementById("stat-blitz").textContent =
-          doneBlitz.toLocaleString() + " / " + BLITZ_HOURS.toLocaleString() + "h";
-        document.getElementById("stat-rapid").textContent =
-          doneRapid.toLocaleString() + " / " + RAPID_HOURS.toLocaleString() + "h";
-        document.getElementById("stat-buffer").textContent =
-          completedBuffer + " / 67 days";
-      }
-
-      function updateTimers() {
-        var now = new Date();
-        var targetEnd = new Date(END_YEAR, END_MONTH, END_DAY, 23, 59, 59, 999);
-        var diffMs = targetEnd.getTime() - now.getTime();
-
-        if (diffMs <= 0) {
-          document.getElementById("timer-months-days").textContent = "0m : 0d";
-          document.getElementById("timer-hms").textContent = "00000h : 00m : 00s";
-        } else {
-          var totalSecs = Math.floor(diffMs / 1000);
-          var hrs = Math.floor(totalSecs / 3600);
-          var mins = Math.floor((totalSecs % 3600) / 60);
-          var secs = totalSecs % 60;
-
-          var hrsStr = String(hrs).padStart(5, "0");
-          var minsStr = String(mins).padStart(2, "0");
-          var secsStr = String(secs).padStart(2, "0");
-          document.getElementById("timer-hms").textContent =
-            hrsStr + "h : " + minsStr + "m : " + secsStr + "s";
-
-          var monthsLeft = (END_YEAR - now.getFullYear()) * 12 + (END_MONTH - now.getMonth());
-          var daysLeft = END_DAY - now.getDate();
-          if (daysLeft < 0) {
-            monthsLeft -= 1;
-            var prevMonthDays = new Date(END_YEAR, END_MONTH, 0).getDate();
-            daysLeft += prevMonthDays;
-          }
-          if (monthsLeft < 0) {
-            monthsLeft = 0;
-            daysLeft = 0;
-          }
-          document.getElementById("timer-months-days").textContent =
-            monthsLeft + "m : " + daysLeft + "d";
-        }
-
-        var todayNoon = makeLocalDate(now.getFullYear(), now.getMonth(), now.getDate());
-        var todayIso = formatISO(todayNoon);
-        if (scheduleMap[todayIso]) {
-          document.getElementById("day-counter").textContent =
-            "Day " + scheduleMap[todayIso].dayNum + " / " + TOTAL_DAYS;
-        } else if (todayNoon < startDate) {
-          document.getElementById("day-counter").textContent = "Starts Dec 14";
-        } else {
-          document.getElementById("day-counter").textContent = "Day 470 / 470";
-        }
-      }
-
-      var MONTH_NAMES = [
-        "January", "February", "March", "April", "May", "June",
-        "July", "August", "September", "October", "November", "December"
-      ];
-
-      function renderCalendar() {
-        document.getElementById("cal-month-title").textContent =
-          MONTH_NAMES[viewMonth] + " " + viewYear;
-
-        var grid = document.getElementById("days-grid");
-        grid.innerHTML = "";
-
-        var firstDayOfMonth = new Date(viewYear, viewMonth, 1);
-        var startWeekday = (firstDayOfMonth.getDay() + 6) % 7;
-        var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-        var todayIso = formatISO(new Date());
-
-        for (var blank = 0; blank < startWeekday; blank++) {
-          var emptyCell = document.createElement("div");
-          emptyCell.className = "day-cell out-of-range";
-          grid.appendChild(emptyCell);
-        }
-
-        for (var d = 1; d <= daysInMonth; d++) {
-          var cellDate = makeLocalDate(viewYear, viewMonth, d);
-          var iso = formatISO(cellDate);
-          var info = scheduleMap[iso];
-          var cell = document.createElement("div");
-          cell.className = "day-cell";
-
-          if (!info) {
-            cell.classList.add("out-of-range");
-            cell.innerHTML = "<div class='day-top'><span>" + d + "</span></div>";
-            grid.appendChild(cell);
-            continue;
-          }
-
-          var isDone = completedSet.has(iso);
-          if (isDone) {
-            cell.classList.add("completed");
-          }
-          if (info.isBuffer) {
-            cell.classList.add("buffer-day");
-          }
-          if (iso === todayIso) {
-            cell.classList.add("today");
-          }
-
-          if (currentFilter === "buffer" && !info.isBuffer) {
-            cell.classList.add("dimmed");
-          } else if ((currentFilter === "blitz" || currentFilter === "rapid") && info.isBuffer) {
-            cell.classList.add("dimmed");
-          }
-
-          var tagHtml = info.isBuffer
-            ? "<span class='day-tag tag-buffer'>Buffer</span>"
-            : "<span class='day-tag tag-train'>~7.0h</span>";
-
-          if (currentFilter === "blitz" && !info.isBuffer) {
-            tagHtml = "<span class='day-tag tag-train'>~4.1h 3+0</span>";
-          } else if (currentFilter === "rapid" && !info.isBuffer) {
-            tagHtml = "<span class='day-tag tag-train'>~3.0h 10+0</span>";
-          }
-
-          var checkHtml = isDone ? "<div class='day-check'>&#10003; Done</div>" : "";
-
-          cell.innerHTML =
-            "<div class='day-top'><span>" + d + "</span><span class='day-num-badge'>#" + info.dayNum + "</span></div>" +
-            "<div>" + tagHtml + checkHtml + "</div>";
-
-          (function (targetIso) {
-            cell.addEventListener("click", function () {
-              if (completedSet.has(targetIso)) {
-                completedSet.delete(targetIso);
-              } else {
-                completedSet.add(targetIso);
-              }
-              persistToBrowser();
-              setUnsavedState(true);
-              updateStats();
-              renderCalendar();
-            });
-          })(iso);
-
-          grid.appendChild(cell);
-        }
-      }
-
-      document.getElementById("btn-prev").addEventListener("click", function () {
-        if (viewYear === 2026 && viewMonth === 11) return;
-        viewMonth--;
-        if (viewMonth < 0) {
-          viewMonth = 11;
-          viewYear--;
-        }
-        renderCalendar();
+      cell.addEventListener("click", function() {
+        toggleDate(iso);
       });
+      grid.appendChild(cell);
+    }
+  }
 
-      document.getElementById("btn-next").addEventListener("click", function () {
-        if (viewYear === 2028 && viewMonth === 2) return;
-        viewMonth++;
-        if (viewMonth > 11) {
-          viewMonth = 0;
-          viewYear++;
-        }
-        renderCalendar();
-      });
+  function markDirty() {
+    const pill = document.getElementById("save-status");
+    pill.textContent = "Saved in Browser (Click Save File for Backup)";
+    pill.classList.add("dirty");
+  }
 
-      document.getElementById("btn-today").addEventListener("click", function () {
-        var now = new Date();
-        var y = now.getFullYear();
-        var m = now.getMonth();
-        if (y < 2026 || (y === 2026 && m < 11)) {
-          viewYear = 2026;
-          viewMonth = 11;
-        } else if (y > 2028 || (y === 2028 && m > 2)) {
-          viewYear = 2028;
-          viewMonth = 2;
-        } else {
-          viewYear = y;
-          viewMonth = m;
-        }
-        renderCalendar();
-      });
+  function toggleDate(iso) {
+    if (completedSet.has(iso)) {
+      completedSet.delete(iso);
+    } else {
+      completedSet.add(iso);
+    }
+    persistToLocal();
+    markDirty();
+    updateStats();
+    renderCalendar();
+  }
 
-      var pills = document.querySelectorAll(".comp-pill");
-      pills.forEach(function (pill) {
-        pill.addEventListener("click", function () {
-          pills.forEach(function (p) { p.classList.remove("active"); });
-          pill.classList.add("active");
-          currentFilter = pill.getAttribute("data-filter");
-          renderCalendar();
-        });
-      });
+  function updateCountdown() {
+    const target = new Date("2028-03-27T23:59:59");
+    const now = new Date();
+    const diff = target - now;
+    if (diff <= 0) {
+      document.getElementById("countdown-hms").textContent = "00000h : 00m : 00s";
+      document.getElementById("countdown-md").textContent = "Campaign Complete!";
+      return;
+    }
+    const totalSecs = Math.floor(diff / 1000);
+    const hrs = Math.floor(totalSecs / 3600);
+    const mins = Math.floor((totalSecs % 3600) / 60);
+    const secs = totalSecs % 60;
+    document.getElementById("countdown-hms").textContent =
+      String(hrs).padStart(5, "0") + "h : " + String(mins).padStart(2, "0") + "m : " + String(secs).padStart(2, "0") + "s";
 
-      document.getElementById("btn-save-html").addEventListener("click", function () {
-        var bakedEl = document.getElementById("baked-progress-data");
-        var sortedDates = Array.from(completedSet).sort();
-        bakedEl.textContent = JSON.stringify(sortedDates);
+    const totalDaysLeft = Math.ceil(diff / (1000 * 60 * 60 * 24));
+    const monthsLeft = Math.floor(totalDaysLeft / 30.4375);
+    const remDays = Math.round(totalDaysLeft % 30.4375);
+    document.getElementById("countdown-md").textContent = monthsLeft + "m : " + remDays + "d (" + totalDaysLeft + " days left)";
+  }
 
-        var badge = document.getElementById("save-status");
-        var prevText = badge.textContent;
-        var prevUnsaved = badge.classList.contains("unsaved");
-        badge.textContent = "All changes saved";
-        badge.classList.remove("unsaved");
+  document.getElementById("btn-prev-month").addEventListener("click", function() {
+    if (viewYear === 2026 && viewMonth === 11) return;
+    viewMonth -= 1;
+    if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
+    renderCalendar();
+  });
 
-        var fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-        var blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement("a");
-        a.href = url;
-        a.download = "Chess_470_Day_Tracker.html";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+  document.getElementById("btn-next-month").addEventListener("click", function() {
+    if (viewYear === 2028 && viewMonth === 2) return;
+    viewMonth += 1;
+    if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
+    renderCalendar();
+  });
 
-        setUnsavedState(false);
-      });
+  document.getElementById("btn-jump-today").addEventListener("click", function() {
+    if (SCHEDULE_MAP[todayISO]) {
+      const p = todayISO.split("-");
+      viewYear = parseInt(p[0], 10);
+      viewMonth = parseInt(p[1], 10) - 1;
+    } else {
+      viewYear = 2026;
+      viewMonth = 11;
+    }
+    renderCalendar();
+  });
 
-      document.getElementById("btn-copy-code").addEventListener("click", function () {
-        var code = JSON.stringify(Array.from(completedSet).sort());
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(code).then(function () {
-            alert("Progress code copied! You can paste it anywhere as a backup.");
-          });
-        } else {
-          prompt("Copy your progress code below:", code);
-        }
-      });
+  document.getElementById("btn-toggle-today").addEventListener("click", function() {
+    const todayEntry = SCHEDULE_MAP[todayISO] || SCHEDULE[0];
+    toggleDate(todayEntry.date);
+  });
 
-      document.getElementById("btn-paste-code").addEventListener("click", function () {
-        var input = prompt("Paste your saved progress code:");
-        if (!input) return;
-        try {
-          var arr = JSON.parse(input.trim());
-          if (Array.isArray(arr)) {
-            completedSet = new Set();
-            arr.forEach(function (d) {
-              if (scheduleMap[d]) completedSet.add(d);
-            });
-            persistToBrowser();
-            setUnsavedState(true);
-            updateStats();
-            renderCalendar();
-            alert("Progress restored successfully!");
-          }
-        } catch (e) {
-          alert("Invalid progress code.");
-        }
-      });
-
-      document.getElementById("btn-export-json").addEventListener("click", function () {
-        var data = JSON.stringify({
-          tracker: "470-Day Chess Countdown",
-          exportedAt: new Date().toISOString(),
-          completedDates: Array.from(completedSet).sort()
-        }, null, 2);
-        var blob = new Blob([data], { type: "application/json" });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement("a");
-        a.href = url;
-        a.download = "chess_470_backup.json";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      });
-
-      document.getElementById("btn-import-json").addEventListener("click", function () {
-        document.getElementById("file-import").click();
-      });
-
-      document.getElementById("file-import").addEventListener("change", function (ev) {
-        var file = ev.target.files[0];
-        if (!file) return;
-        var reader = new FileReader();
-        reader.onload = function (e) {
-          try {
-            var obj = JSON.parse(e.target.result);
-            var arr = Array.isArray(obj) ? obj : obj.completedDates;
-            if (Array.isArray(arr)) {
-              completedSet = new Set();
-              arr.forEach(function (d) {
-                if (scheduleMap[d]) completedSet.add(d);
-              });
-              persistToBrowser();
-              setUnsavedState(true);
-              updateStats();
-              renderCalendar();
-              alert("Backup restored successfully!");
-            }
-          } catch (err) {
-            alert("Could not read backup file.");
-          }
-        };
-        reader.readAsText(file);
-        ev.target.value = "";
-      });
-
-      persistToBrowser();
-      updateTimers();
-      updateStats();
+  document.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = btn.getAttribute("data-filter");
       renderCalendar();
-      setInterval(updateTimers, 1000);
-    })();
-  </script>
+    });
+  });
+
+  document.getElementById("btn-save-html").addEventListener("click", function() {
+    const sortedDates = JSON.stringify(Array.from(completedSet).sort());
+    const dataScript = document.getElementById("baked-progress-data");
+    dataScript.textContent = sortedDates;
+    const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "index.html";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    const pill = document.getElementById("save-status");
+    pill.textContent = "Backup File Saved!";
+    pill.classList.remove("dirty");
+  });
+
+  document.getElementById("btn-export-json").addEventListener("click", function() {
+    const payload = JSON.stringify({ completedDates: Array.from(completedSet).sort() }, null, 2);
+    const blob = new Blob([payload], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "chess_470_backup.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("btn-import-json").addEventListener("click", function() {
+    document.getElementById("json-file-input").click();
+  });
+
+  document.getElementById("json-file-input").addEventListener("change", function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      try {
+        const parsed = JSON.parse(evt.target.result);
+        const list = Array.isArray(parsed) ? parsed : (parsed.completedDates || []);
+        completedSet.clear();
+        list.forEach(d => { if (SCHEDULE_MAP[d]) completedSet.add(d); });
+        persistToLocal();
+        updateStats();
+        renderCalendar();
+        alert("Backup restored! " + completedSet.size + " days loaded.");
+      } catch (err) {
+        alert("Invalid JSON backup file.");
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  updateStats();
+  renderCalendar();
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+})();
+</script>
 </body>
 </html>
