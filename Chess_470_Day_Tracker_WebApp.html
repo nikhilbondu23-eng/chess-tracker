@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>470-Day Chess Countdown & Calendar</title>
+  <script id="baked-progress-data" type="application/json">["2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19"]</script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.16);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --purple: #a855f7;
+      --purple-bg: rgba(168, 85, 247, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+
+    .title-group h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 2px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .status-badge.unsaved {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      background: var(--surface-2);
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      background: #334155;
+    }
+
+    button.primary {
+      background: var(--green);
+      color: #052e16;
+      border-color: var(--green);
+    }
+
+    button.primary:hover {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    button.secondary {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    button.secondary:hover {
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    .timers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .card-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .card-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .card-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 10px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .components-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .comp-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .comp-pill.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .comp-title {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .comp-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .comp-hours {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .calendar-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .cal-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cal-month-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      min-width: 170px;
+      text-align: center;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .day-cell {
+      min-height: 82px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .day-cell:hover:not(.out-of-range) {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .day-cell.out-of-range {
+      opacity: 0.22;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .day-cell.completed {
+      background: var(--green-bg);
+      border-color: var(--green);
+    }
+
+    .day-cell.buffer-day {
+      border-style: dashed;
+    }
+
+    .day-cell.dimmed {
+      opacity: 0.35;
+    }
+
+    .day-cell.today {
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .day-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .day-num-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.6);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .day-cell.completed .day-num-badge {
+      background: var(--green);
+      color: #052e16;
+    }
+
+    .day-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      display: inline-block;
+      margin-top: 6px;
+    }
+
+    .tag-train {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+    }
+
+    .tag-buffer {
+      background: var(--purple-bg);
+      color: var(--purple);
+    }
+
+    .day-check {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--green);
+      margin-top: 4px;
+    }
+
+    .backup-bar {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .backup-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (max-width: 680px) {
+      .day-cell {
+        min-height: 68px;
+        padding: 6px;
+      }
+      .card-value {
+        font-size: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>470-Day Chess Countdown &amp; Calendar</h1>
+        <p>Dec 14, 2026 &rarr; Mar 27, 2028 &bull; 2,838 Total Target Hours</p>
+      </div>
+      <div class="actions">
+        <span id="save-status" class="status-badge">All changes saved</span>
+        <button id="btn-today" class="secondary" type="button">Jump to Current Month</button>
+        <button id="btn-save-html" class="primary" type="button">Save Updated File</button>
+      </div>
+    </header>
+
+    <div class="timers-grid">
+      <div class="card">
+        <div class="card-label">Time Remaining (Months &amp; Days)</div>
+        <div id="timer-months-days" class="card-value">--m : --d</div>
+        <div class="card-sub">Until March 27, 2028</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Live Countdown</div>
+        <div id="timer-hms" class="card-value">00000h : 00m : 00s</div>
+        <div class="card-sub">Real-time hours, minutes &amp; seconds</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Schedule Progress</div>
+        <div id="day-counter" class="card-value">Day -- / 470</div>
+        <div id="completed-days-text" class="card-sub">0 days checked off</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Completed Training Hours</div>
+        <div id="hours-counter" class="card-value">0 / 2,838 hrs</div>
+        <div class="progress-bar-wrap">
+          <div id="hours-bar" class="progress-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="components-grid">
+      <div class="comp-pill active" data-filter="all">
+        <div>
+          <div class="comp-title">All Components</div>
+          <div class="comp-meta">403 Training Days + 67 Buffer Days</div>
+        </div>
+        <div class="comp-hours" id="stat-all">2,838h</div>
+      </div>
+
+      <div class="comp-pill" data-filter="blitz">
+        <div>
+          <div class="comp-title">3+0 Superblitz</div>
+          <div class="comp-meta">~4.05h per training day</div>
+        </div>
+        <div class="comp-hours" id="stat-blitz">1,633h</div>
+      </div>
+
+      <div class="comp-pill" data-filter="rapid">
+        <div>
+          <div class="comp-title">10+0 Rapid</div>
+          <div class="comp-meta">~2.99h per training day</div>
+        </div>
+        <div class="comp-hours" id="stat-rapid">1,205h</div>
+      </div>
+
+      <div class="comp-pill" data-filter="buffer">
+        <div>
+          <div class="comp-title">Buffer / Recovery Days</div>
+          <div class="comp-meta">Every 7th day (Sundays)</div>
+        </div>
+        <div class="comp-hours" id="stat-buffer">67 days</div>
+      </div>
+    </div>
+
+    <section class="calendar-section">
+      <div class="cal-header">
+        <div class="cal-nav">
+          <button id="btn-prev" type="button">&larr; Prev</button>
+          <div id="cal-month-title" class="cal-month-title">December 2026</div>
+          <button id="btn-next" type="button">Next &rarr;</button>
+        </div>
+
+        <div class="legend">
+          <div class="legend-item"><span class="dot" style="background: var(--green);"></span> Completed</div>
+          <div class="legend-item"><span class="dot" style="background: var(--accent);"></span> Training Day (~7.04h)</div>
+          <div class="legend-item"><span class="dot" style="background: var(--purple);"></span> Buffer / Rest Day</div>
+        </div>
+      </div>
+
+      <div class="weekdays">
+        <div>Mon</div>
+        <div>Tue</div>
+        <div>Wed</div>
+        <div>Thu</div>
+        <div>Fri</div>
+        <div>Sat</div>
+        <div>Sun</div>
+      </div>
+
+      <div id="days-grid" class="days-grid"></div>
+
+      <div class="backup-bar">
+        <span>Click any day box to check it off. Progress saves automatically in your browser and can also be exported anytime.</span>
+        <div class="backup-btns">
+          <button id="btn-copy-code" type="button">Copy Progress Code</button>
+          <button id="btn-paste-code" type="button">Load Progress Code</button>
+          <button id="btn-export-json" type="button">Download JSON Backup</button>
+          <button id="btn-import-json" type="button">Restore JSON Backup</button>
+          <input id="file-import" type="file" accept=".json" style="display: none;" />
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var START_YEAR = 2026, START_MONTH = 11, START_DAY = 14;
+      var END_YEAR = 2028, END_MONTH = 2, END_DAY = 27;
+      var TOTAL_DAYS = 470;
+      var TOTAL_HOURS = 2838;
+      var BLITZ_HOURS = 1633;
+      var RAPID_HOURS = 1205;
+      var STORAGE_KEY = "chess_470_tracker_v3";
+
+      function makeLocalDate(y, m, d) {
+        return new Date(y, m, d, 12, 0, 0, 0);
+      }
+
+      function formatISO(dateObj) {
+        var y = dateObj.getFullYear();
+        var m = String(dateObj.getMonth() + 1).padStart(2, "0");
+        var d = String(dateObj.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + d;
+      }
+
+      var startDate = makeLocalDate(START_YEAR, START_MONTH, START_DAY);
+      var endDate = makeLocalDate(END_YEAR, END_MONTH, END_DAY);
+
+      var scheduleMap = {};
+      var trainingDayCount = 0;
+
+      for (var i = 0; i < TOTAL_DAYS; i++) {
+        var cur = makeLocalDate(START_YEAR, START_MONTH, START_DAY + i);
+        var iso = formatISO(cur);
+        var isBuffer = ((i + 1) % 7 === 0);
+        if (!isBuffer) {
+          trainingDayCount++;
+        }
+        scheduleMap[iso] = {
+          iso: iso,
+          dayNum: i + 1,
+          isBuffer: isBuffer
+        };
+      }
+
+      var hoursPerTrainingDay = TOTAL_HOURS / trainingDayCount;
+      var blitzPerTrainingDay = BLITZ_HOURS / trainingDayCount;
+      var rapidPerTrainingDay = RAPID_HOURS / trainingDayCount;
+
+      function getBakedDates() {
+        try {
+          var el = document.getElementById("baked-progress-data");
+          if (el && el.textContent) {
+            var parsed = JSON.parse(el.textContent.trim());
+            if (Array.isArray(parsed)) {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19"];
+      }
+
+      function loadCompletedSet() {
+        var baked = getBakedDates();
+        var set = new Set(baked);
+        try {
+          var stored = localStorage.getItem(STORAGE_KEY);
+          if (stored) {
+            var arr = JSON.parse(stored);
+            if (Array.isArray(arr)) {
+              arr.forEach(function (d) {
+                if (scheduleMap[d]) {
+                  set.add(d);
+                }
+              });
+            }
+          }
+        } catch (e) {}
+        return set;
+      }
+
+      var completedSet = loadCompletedSet();
+      var currentFilter = "all";
+      var hasUnsavedToFile = false;
+
+      var nowInit = new Date();
+      var viewYear = nowInit.getFullYear();
+      var viewMonth = nowInit.getMonth();
+      if (viewYear < 2026 || (viewYear === 2026 && viewMonth < 11)) {
+        viewYear = 2026;
+        viewMonth = 11;
+      } else if (viewYear > 2028 || (viewYear === 2028 && viewMonth > 2)) {
+        viewYear = 2028;
+        viewMonth = 2;
+      }
+
+      function persistToBrowser() {
+        var arr = Array.from(completedSet).sort();
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+        } catch (e) {}
+      }
+
+      function setUnsavedState(unsaved) {
+        hasUnsavedToFile = unsaved;
+        var badge = document.getElementById("save-status");
+        if (unsaved) {
+          badge.textContent = "Saved in browser (not yet exported to file)";
+          badge.classList.add("unsaved");
+        } else {
+          badge.textContent = "All changes saved";
+          badge.classList.remove("unsaved");
+        }
+      }
+
+      function updateStats() {
+        var totalCompleted = 0;
+        var completedTraining = 0;
+        var completedBuffer = 0;
+
+        completedSet.forEach(function (iso) {
+          var info = scheduleMap[iso];
+          if (info) {
+            totalCompleted++;
+            if (info.isBuffer) {
+              completedBuffer++;
+            } else {
+              completedTraining++;
+            }
+          }
+        });
+
+        var doneHours = Math.min(TOTAL_HOURS, Math.round(completedTraining * hoursPerTrainingDay));
+        var doneBlitz = Math.min(BLITZ_HOURS, Math.round(completedTraining * blitzPerTrainingDay));
+        var doneRapid = Math.min(RAPID_HOURS, Math.round(completedTraining * rapidPerTrainingDay));
+        var pct = Math.min(100, Math.round((totalCompleted / TOTAL_DAYS) * 100));
+
+        document.getElementById("completed-days-text").textContent =
+          totalCompleted + " / " + TOTAL_DAYS + " days checked off (" + pct + "%)";
+        document.getElementById("hours-counter").textContent =
+          doneHours.toLocaleString() + " / " + TOTAL_HOURS.toLocaleString() + " hrs";
+        document.getElementById("hours-bar").style.width =
+          Math.min(100, (doneHours / TOTAL_HOURS) * 100) + "%";
+
+        document.getElementById("stat-all").textContent =
+          doneHours.toLocaleString() + " / " + TOTAL_HOURS.toLocaleString() + "h";
+        document.getElementById("stat-blitz").textContent =
+          doneBlitz.toLocaleString() + " / " + BLITZ_HOURS.toLocaleString() + "h";
+        document.getElementById("stat-rapid").textContent =
+          doneRapid.toLocaleString() + " / " + RAPID_HOURS.toLocaleString() + "h";
+        document.getElementById("stat-buffer").textContent =
+          completedBuffer + " / 67 days";
+      }
+
+      function updateTimers() {
+        var now = new Date();
+        var targetEnd = new Date(END_YEAR, END_MONTH, END_DAY, 23, 59, 59, 999);
+        var diffMs = targetEnd.getTime() - now.getTime();
+
+        if (diffMs <= 0) {
+          document.getElementById("timer-months-days").textContent = "0m : 0d";
+          document.getElementById("timer-hms").textContent = "00000h : 00m : 00s";
+        } else {
+          var totalSecs = Math.floor(diffMs / 1000);
+          var hrs = Math.floor(totalSecs / 3600);
+          var mins = Math.floor((totalSecs % 3600) / 60);
+          var secs = totalSecs % 60;
+
+          var hrsStr = String(hrs).padStart(5, "0");
+          var minsStr = String(mins).padStart(2, "0");
+          var secsStr = String(secs).padStart(2, "0");
+          document.getElementById("timer-hms").textContent =
+            hrsStr + "h : " + minsStr + "m : " + secsStr + "s";
+
+          var monthsLeft = (END_YEAR - now.getFullYear()) * 12 + (END_MONTH - now.getMonth());
+          var daysLeft = END_DAY - now.getDate();
+          if (daysLeft < 0) {
+            monthsLeft -= 1;
+            var prevMonthDays = new Date(END_YEAR, END_MONTH, 0).getDate();
+            daysLeft += prevMonthDays;
+          }
+          if (monthsLeft < 0) {
+            monthsLeft = 0;
+            daysLeft = 0;
+          }
+          document.getElementById("timer-months-days").textContent =
+            monthsLeft + "m : " + daysLeft + "d";
+        }
+
+        var todayNoon = makeLocalDate(now.getFullYear(), now.getMonth(), now.getDate());
+        var todayIso = formatISO(todayNoon);
+        if (scheduleMap[todayIso]) {
+          document.getElementById("day-counter").textContent =
+            "Day " + scheduleMap[todayIso].dayNum + " / " + TOTAL_DAYS;
+        } else if (todayNoon < startDate) {
+          document.getElementById("day-counter").textContent = "Starts Dec 14";
+        } else {
+          document.getElementById("day-counter").textContent = "Day 470 / 470";
+        }
+      }
+
+      var MONTH_NAMES = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+
+      function renderCalendar() {
+        document.getElementById("cal-month-title").textContent =
+          MONTH_NAMES[viewMonth] + " " + viewYear;
+
+        var grid = document.getElementById("days-grid");
+        grid.innerHTML = "";
+
+        var firstDayOfMonth = new Date(viewYear, viewMonth, 1);
+        var startWeekday = (firstDayOfMonth.getDay() + 6) % 7;
+        var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        var todayIso = formatISO(new Date());
+
+        for (var blank = 0; blank < startWeekday; blank++) {
+          var emptyCell = document.createElement("div");
+          emptyCell.className = "day-cell out-of-range";
+          grid.appendChild(emptyCell);
+        }
+
+        for (var d = 1; d <= daysInMonth; d++) {
+          var cellDate = makeLocalDate(viewYear, viewMonth, d);
+          var iso = formatISO(cellDate);
+          var info = scheduleMap[iso];
+          var cell = document.createElement("div");
+          cell.className = "day-cell";
+
+          if (!info) {
+            cell.classList.add("out-of-range");
+            cell.innerHTML = "<div class='day-top'><span>" + d + "</span></div>";
+            grid.appendChild(cell);
+            continue;
+          }
+
+          var isDone = completedSet.has(iso);
+          if (isDone) {
+            cell.classList.add("completed");
+          }
+          if (info.isBuffer) {
+            cell.classList.add("buffer-day");
+          }
+          if (iso === todayIso) {
+            cell.classList.add("today");
+          }
+
+          if (currentFilter === "buffer" && !info.isBuffer) {
+            cell.classList.add("dimmed");
+          } else if ((currentFilter === "blitz" || currentFilter === "rapid") && info.isBuffer) {
+            cell.classList.add("dimmed");
+          }
+
+          var tagHtml = info.isBuffer
+            ? "<span class='day-tag tag-buffer'>Buffer</span>"
+            : "<span class='day-tag tag-train'>~7.0h</span>";
+
+          if (currentFilter === "blitz" && !info.isBuffer) {
+            tagHtml = "<span class='day-tag tag-train'>~4.1h 3+0</span>";
+          } else if (currentFilter === "rapid" && !info.isBuffer) {
+            tagHtml = "<span class='day-tag tag-train'>~3.0h 10+0</span>";
+          }
+
+          var checkHtml = isDone ? "<div class='day-check'>&#10003; Done</div>" : "";
+
+          cell.innerHTML =
+            "<div class='day-top'><span>" + d + "</span><span class='day-num-badge'>#" + info.dayNum + "</span></div>" +
+            "<div>" + tagHtml + checkHtml + "</div>";
+
+          (function (targetIso) {
+            cell.addEventListener("click", function () {
+              if (completedSet.has(targetIso)) {
+                completedSet.delete(targetIso);
+              } else {
+                completedSet.add(targetIso);
+              }
+              persistToBrowser();
+              setUnsavedState(true);
+              updateStats();
+              renderCalendar();
+            });
+          })(iso);
+
+          grid.appendChild(cell);
+        }
+      }
+
+      document.getElementById("btn-prev").addEventListener("click", function () {
+        if (viewYear === 2026 && viewMonth === 11) return;
+        viewMonth--;
+        if (viewMonth < 0) {
+          viewMonth = 11;
+          viewYear--;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById("btn-next").addEventListener("click", function () {
+        if (viewYear === 2028 && viewMonth === 2) return;
+        viewMonth++;
+        if (viewMonth > 11) {
+          viewMonth = 0;
+          viewYear++;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById("btn-today").addEventListener("click", function () {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = now.getMonth();
+        if (y < 2026 || (y === 2026 && m < 11)) {
+          viewYear = 2026;
+          viewMonth = 11;
+        } else if (y > 2028 || (y === 2028 && m > 2)) {
+          viewYear = 2028;
+          viewMonth = 2;
+        } else {
+          viewYear = y;
+          viewMonth = m;
+        }
+        renderCalendar();
+      });
+
+      var pills = document.querySelectorAll(".comp-pill");
+      pills.forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          pills.forEach(function (p) { p.classList.remove("active"); });
+          pill.classList.add("active");
+          currentFilter = pill.getAttribute("data-filter");
+          renderCalendar();
+        });
+      });
+
+      document.getElementById("btn-save-html").addEventListener("click", function () {
+        var bakedEl = document.getElementById("baked-progress-data");
+        var sortedDates = Array.from(completedSet).sort();
+        bakedEl.textContent = JSON.stringify(sortedDates);
+
+        var badge = document.getElementById("save-status");
+        var prevText = badge.textContent;
+        var prevUnsaved = badge.classList.contains("unsaved");
+        badge.textContent = "All changes saved";
+        badge.classList.remove("unsaved");
+
+        var fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        var blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "Chess_470_Day_Tracker.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        setUnsavedState(false);
+      });
+
+      document.getElementById("btn-copy-code").addEventListener("click", function () {
+        var code = JSON.stringify(Array.from(completedSet).sort());
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(function () {
+            alert("Progress code copied! You can paste it anywhere as a backup.");
+          });
+        } else {
+          prompt("Copy your progress code below:", code);
+        }
+      });
+
+      document.getElementById("btn-paste-code").addEventListener("click", function () {
+        var input = prompt("Paste your saved progress code:");
+        if (!input) return;
+        try {
+          var arr = JSON.parse(input.trim());
+          if (Array.isArray(arr)) {
+            completedSet = new Set();
+            arr.forEach(function (d) {
+              if (scheduleMap[d]) completedSet.add(d);
+            });
+            persistToBrowser();
+            setUnsavedState(true);
+            updateStats();
+            renderCalendar();
+            alert("Progress restored successfully!");
+          }
+        } catch (e) {
+          alert("Invalid progress code.");
+        }
+      });
+
+      document.getElementById("btn-export-json").addEventListener("click", function () {
+        var data = JSON.stringify({
+          tracker: "470-Day Chess Countdown",
+          exportedAt: new Date().toISOString(),
+          completedDates: Array.from(completedSet).sort()
+        }, null, 2);
+        var blob = new Blob([data], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "chess_470_backup.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("btn-import-json").addEventListener("click", function () {
+        document.getElementById("file-import").click();
+      });
+
+      document.getElementById("file-import").addEventListener("change", function (ev) {
+        var file = ev.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            var obj = JSON.parse(e.target.result);
+            var arr = Array.isArray(obj) ? obj : obj.completedDates;
+            if (Array.isArray(arr)) {
+              completedSet = new Set();
+              arr.forEach(function (d) {
+                if (scheduleMap[d]) completedSet.add(d);
+              });
+              persistToBrowser();
+              setUnsavedState(true);
+              updateStats();
+              renderCalendar();
+              alert("Backup restored successfully!");
+            }
+          } catch (err) {
+            alert("Could not read backup file.");
+          }
+        };
+        reader.readAsText(file);
+        ev.target.value = "";
+      });
+
+      persistToBrowser();
+      updateTimers();
+      updateStats();
+      renderCalendar();
+      setInterval(updateTimers, 1000);
+    })();
+  </script>
+</body>
+</html>
