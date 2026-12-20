@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>470-Day Chess Endurance Tracker</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#18263b;--line:#293a52;--text:#edf3fb;--muted:#9eafc5;--accent:#77d4bd;--gold:#e8bd6b;--red:#e17b7b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#101b2c 55%,#0b1220);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:34px max(22px,calc((100vw - 1180px)/2));border-bottom:1px solid var(--line);background:#0d1728}
+.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+h1{font-size:clamp(27px,4vw,42px);line-height:1.1;margin:8px 0}.sub{color:var(--muted);max-width:760px}
+main{max-width:1180px;margin:auto;padding:24px 20px 60px}.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+.panel,.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px}.stat{padding:16px}.stat small{display:block;color:var(--muted);font-weight:650}.stat strong{display:block;font-size:26px;margin-top:3px;font-variant-numeric:tabular-nums}
+.progress-wrap{background:#26364c;height:9px;border-radius:99px;overflow:hidden;margin-top:12px}.progress{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#b8e8b4);transition:width .2s}
+.milestones{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:0 0 18px}.milestone{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px}.milestone small{display:block;color:var(--muted);font-weight:700;min-height:38px}.milestone strong{display:block;font-size:22px;margin:4px 0;font-variant-numeric:tabular-nums}.milestone span{color:var(--accent);font-size:12px;font-weight:700}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px;margin-bottom:16px}.toolbar input,.toolbar select,.toolbar button,.field input,.field textarea{background:#0d1728;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:inherit}
+.toolbar input{flex:1;min-width:190px}.toolbar select{min-width:170px}.btn{cursor:pointer;font-weight:700}.btn.primary{background:var(--accent);color:#0a1820;border-color:var(--accent)}.btn:hover{filter:brightness(1.08)}
+.stage{margin:14px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.stagehead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 17px;background:var(--panel2);cursor:pointer}.stagehead h2{font-size:16px;margin:0}.stagehead p{margin:3px 0 0;color:var(--muted);font-size:13px}.stageprogress{font-weight:750;color:var(--accent);white-space:nowrap}
+.daylist{padding:8px 12px 12px}.day{display:grid;grid-template-columns:70px 115px minmax(120px,1fr) 82px 95px 1.2fr;gap:10px;align-items:center;padding:10px;border-bottom:1px solid #24344a}.day:last-child{border:0}.day.done{background:rgba(119,212,189,.055)}.daynum{font-weight:800}.date,.target{color:var(--muted);font-size:13px}.target b{color:var(--text);font-size:14px}.remaining{display:inline-block;margin-top:3px;color:var(--accent);font-size:12px;font-weight:700}.check{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px}.check input{width:19px;height:19px;accent-color:var(--accent)}.field input{width:100%;min-width:0;padding:8px}.field textarea{width:100%;min-height:38px;resize:vertical;padding:8px}.field label{display:none}
+.dayhead{display:grid;grid-template-columns:70px 115px minmax(120px,1fr) 82px 95px 1.2fr;gap:10px;padding:8px 10px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em;font-weight:800}
+.note{font-size:12px;color:var(--muted);margin:14px 2px}.empty{padding:24px;color:var(--muted);text-align:center}
+footer{color:var(--muted);font-size:12px;padding:20px 0 0}
+@media(max-width:780px){.stats{grid-template-columns:repeat(2,1fr)}.milestones{grid-template-columns:repeat(2,1fr)}.dayhead{display:none}.day{grid-template-columns:58px 1fr 1fr;gap:8px}.day .target{grid-column:2}.day .check{grid-column:3;grid-row:1}.day .field.games{grid-column:1/2}.day .field.minutes{grid-column:2/3}.day .field.notes{grid-column:1/-1}.stagehead{align-items:flex-start}}
+@media(max-width:430px){main{padding:16px 10px 40px}.day{padding:9px 4px}.stat strong{font-size:22px}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">Personal training log · 2026—2028</div><h1>470-Day Chess Endurance Tracker</h1><div class="sub">3+0 Superblitz → Transition Buffer → 10+0 Rapid. Tick off each training day, record your work, and watch the campaign progress.</div></header>
+<main>
+<section class="stats">
+ <div class="stat"><small>Days completed</small><strong id="doneCount">1 / 470</strong><div class="progress-wrap"><div class="progress" id="dayBar"></div></div></div>
+ <div class="stat"><small>Program completion</small><strong id="percent">0.2%</strong><div class="progress-wrap"><div class="progress" id="percentBar"></div></div></div>
+ <div class="stat"><small>Hours logged</small><strong id="hours">1.0 h</strong><div class="progress-wrap"><div class="progress" id="hoursBar"></div></div></div>
+ <div class="stat"><small>Training hours remaining</small><strong id="hoursLeft">—</strong><div class="progress-wrap"><div class="progress" id="remainingBar"></div></div></div>
+ <div class="stat"><small>Games logged</small><strong id="games">0</strong><div class="progress-wrap"><div class="progress" id="gamesBar"></div></div></div>
+</section>
+<section class="milestones" id="milestones" aria-label="Milestone hour totals"></section>
+<section class="panel toolbar">
+ <input id="search" type="search" placeholder="Find a day, date, phase or stage…">
+ <select id="stageFilter"><option value="all">All stages</option><option value="1">Stage 1 · Superblitz build-up</option><option value="2">Stage 2 · Superblitz campaign</option><option value="3">Stage 3 · Transition buffer</option><option value="4">Stage 4 · Rapid build-up</option><option value="5">Stage 5 · Rapid campaign</option></select>
+ <select id="statusFilter"><option value="all">All days</option><option value="done">Completed</option><option value="todo">Not completed</option></select>
+ <button class="btn primary" id="exportBtn">Export backup</button>
+ <button class="btn" id="importBtn">Import backup</button><input id="fileInput" type="file" accept="application/json" hidden>
+</section>
+<div id="stages"></div>
+<p class="note">Your edits save automatically in this browser on this device. Use <b>Export backup</b> regularly to keep a portable copy. Importing a backup replaces the current tracker data.</p>
+<footer>Targets and dates follow the uploaded 470-Day Chess Endurance Super Plan. This tracker records your progress; it does not change the training plan.</footer>
+</main>
+<script>
+const START = new Date(Date.UTC(2026,11,14));
+const fmtDate = d => new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}).format(d);
+const stages = [
+ {id:1,name:'Stage 1 · 3+0 Superblitz Build-Up',range:'Days 1–196 · 14 phases',start:1,end:196,mode:'3+0 Superblitz'},
+ {id:2,name:'Stage 2 · 100-Day Superblitz Campaign',range:'Days 197–296 · 10 blocks',start:197,end:296,mode:'3+0 Superblitz'},
+ {id:3,name:'Stage 3 · Transition Buffer',range:'Days 297–310 · Recovery / discretionary',start:297,end:310,mode:'Buffer / Recovery'},
+ {id:4,name:'Stage 4 · 10+0 Rapid Build-Up',range:'Days 311–370 · 4 phases',start:311,end:370,mode:'10+0 Rapid'},
+ {id:5,name:'Stage 5 · 100-Day Rapid Campaign',range:'Days 371–470 · 10 blocks',start:371,end:470,mode:'10+0 Rapid'}
+];
+function details(day){
+ let stage=stages.find(s=>day>=s.start&&day<=s.end), target=0, label='', sub='';
+ if(day<=196){let phase=Math.floor((day-1)/14)+1;target=60+(phase-1)*30;label=`Phase ${phase}`;sub=`${10+5*(phase-1)}–${12+6*(phase-1)} games/day`;}
+ else if(day<=296){target=480;let b=Math.floor((day-197)/10)+1;label=`SB Block ${b}`;sub='80–96 games/day · consecutive sitting';}
+ else if(day<=310){target=0;label='Transition Buffer';sub='Open / recovery · discretionary';}
+ else if(day<=370){let phase=Math.floor((day-311)/15)+1;target=360+(phase-1)*30;label=`Rapid Phase ${phase} (R${phase})`;sub=['18–24','20–26','21–28','23–30'][phase-1]+' games/day';}
+ else {target=480;let b=Math.floor((day-371)/10)+1;label=`RP Block ${b}`;sub='2,400–3,200 estimated campaign games overall';}
+ const date=new Date(START.getTime()+(day-1)*86400000);
+ return {stage,label,sub,date,target};
+}
+const key='chess470Tracker_v1';
+let records={};
+try{records=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){records={};}
+if(!records['1']) records['1']={done:true,minutes:60,games:'',notes:'Completed — Day 1 baseline logged'};
+function save(){localStorage.setItem(key,JSON.stringify(records));renderStats();}
+function val(day){return records[String(day)]||{};}
+function set(day,field,value){records[String(day)]={...val(day),[field]:value};save();}
+const fmtTarget=m=>m===0?'Open / recovery':`${Math.floor(m/60)} hr ${String(m%60).padStart(2,'0')} min`;
+const fmtRemaining=m=>m<=0?'0 min':`${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}m`;
+const plannedMinutes=Array.from({length:470},(_,i)=>details(i+1).target).reduce((a,b)=>a+b,0);
+const milestoneNames={1:'Superblitz buildup',2:'100-day Superblitz',3:'Buffer',4:'Rapid buildup',5:'Rapid 100 days'};
+function renderStats(){
+ let completed=0,minutes=0,games=0;
+ const stageLogged={1:0,2:0,3:0,4:0,5:0},stagePlanned={1:0,2:0,3:0,4:0,5:0};
+ for(let d=1;d<=470;d++){let r=val(d),x=details(d);if(r.done)completed++;let logged=Number(r.minutes)||0;minutes+=logged;games+=Number(r.games)||0;stageLogged[x.stage.id]+=logged;stagePlanned[x.stage.id]+=x.target;}
+ let pct=completed/470*100;
+ document.getElementById('doneCount').textContent=`${completed} / 470`;
+ document.getElementById('percent').textContent=pct.toFixed(1)+'%';
+ document.getElementById('hours').textContent=(minutes/60).toFixed(1)+' h';
+ document.getElementById('games').textContent=games.toLocaleString();
+ let remaining=Math.max(0,plannedMinutes-minutes);
+ document.getElementById('hoursLeft').textContent=(remaining/60).toFixed(1)+' h';
+ document.getElementById('milestones').innerHTML=stages.map(s=>{let total=stagePlanned[s.id]/60,left=Math.max(0,stagePlanned[s.id]-stageLogged[s.id])/60;return `<div class="milestone"><small>${milestoneNames[s.id]}</small><strong>${total.toLocaleString('en-US',{maximumFractionDigits:1})} h</strong><span>${left.toLocaleString('en-US',{maximumFractionDigits:1})} h remaining</span></div>`;}).join('');
+ document.getElementById('remainingBar').style.width=(plannedMinutes?Math.min(100,minutes/plannedMinutes*100):0)+'%';
+ document.getElementById('dayBar').style.width=pct+'%';document.getElementById('percentBar').style.width=pct+'%';
+ document.getElementById('hoursBar').style.width=Math.min(100,minutes/(2838*60)*100)+'%';
+ document.getElementById('gamesBar').style.width=Math.min(100,games/24416*100)+'%';
+}
+function render(){
+ const host=document.getElementById('stages'), q=document.getElementById('search').value.toLowerCase(), sf=document.getElementById('stageFilter').value, status=document.getElementById('statusFilter').value;
+ host.innerHTML='';
+ let any=false;
+ stages.forEach(s=>{
+  if(sf!=='all'&&sf!==String(s.id))return;
+  let days=[];
+  for(let d=s.start;d<=s.end;d++){
+   let x=details(d),r=val(d),hay=`${d} ${fmtDate(x.date)} ${x.label} ${s.name} ${s.mode}`.toLowerCase();
+   if(q&&!hay.includes(q))continue;if(status==='done'&&!r.done)continue;if(status==='todo'&&r.done)continue;days.push({d,x,r});
+  }
+  if(!days.length)return;any=true;
+  let all=0,done=0;for(let d=s.start;d<=s.end;d++){all++;if(val(d).done)done++;}
+  const section=document.createElement('section');section.className='stage';
+  const head=document.createElement('div');head.className='stagehead';
+  head.innerHTML=`<div><h2>${s.name}</h2><p>${s.range} · ${s.mode}</p></div><div class="stageprogress">${done}/${all} complete　⌄</div>`;
+  const list=document.createElement('div');list.className='daylist';
+  const labels=document.createElement('div');labels.className='dayhead';labels.innerHTML='<span>Day</span><span>Date</span><span>Daily target</span><span>Done</span><span>Games</span><span>Minutes / notes</span>';list.appendChild(labels);
+  days.forEach(({d,x,r})=>{
+   let row=document.createElement('div');row.className='day'+(r.done?' done':'');
+   row.innerHTML=`<div class="daynum">#${d}</div><div class="date">${fmtDate(x.date)}<br><span>${x.label}</span></div><div class="target"><b>${fmtTarget(x.target)}</b><br>${x.sub}<br><span class="remaining">${x.target?`Remaining: ${fmtRemaining(Math.max(0,x.target-(Number(r.minutes)||0)))}`:'No fixed-hour target'}</span></div>
+   <label class="check"><input type="checkbox" ${r.done?'checked':''} aria-label="Mark day ${d} complete"> ${r.done?'Done':'Mark done'}</label>
+   <div class="field games"><label>Games</label><input type="number" min="0" step="1" placeholder="Games" value="${r.games??''}" aria-label="Games played day ${d}"></div>
+   <div class="field minutes"><label>Minutes logged</label><input type="number" min="0" step="5" placeholder="Minutes" value="${r.minutes??''}" aria-label="Minutes logged day ${d}"></div>
+   <div class="field notes"><label>Focus / fatigue notes</label><textarea rows="1" placeholder="Focus, distractions, fatigue, reflections…" aria-label="Notes day ${d}">${(r.notes||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}</textarea></div>`;
+   const inputs=row.querySelectorAll('input');
+   inputs[0].addEventListener('change',e=>{set(d,'done',e.target.checked);row.classList.toggle('done',e.target.checked);inputs[0].parentElement.lastChild.textContent=e.target.checked?' Done':' Mark done';});
+   inputs[1].addEventListener('change',e=>set(d,'games',e.target.value));
+   inputs[2].addEventListener('input',e=>{set(d,'minutes',e.target.value);const target=row.querySelector('.remaining');if(target)target.textContent=x.target?`Remaining: ${fmtRemaining(Math.max(0,x.target-(Number(e.target.value)||0)))}`:'No fixed-hour target';});
+   row.querySelector('textarea').addEventListener('change',e=>set(d,'notes',e.target.value));
+   list.appendChild(row);
+  });
+  head.addEventListener('click',()=>{list.hidden=!list.hidden;head.querySelector('.stageprogress').textContent=`${done}/${all} complete　${list.hidden?'＋':'⌄'}`;});
+  section.append(head,list);host.appendChild(section);
+ });
+ if(!any)host.innerHTML='<div class="panel empty">No days match these filters.</div>';
+ renderStats();
+}
+['search','stageFilter','statusFilter'].forEach(id=>document.getElementById(id).addEventListener(id==='search'?'input':'change',render));
+document.getElementById('exportBtn').addEventListener('click',()=>{
+ const blob=new Blob([JSON.stringify({app:'Chess470Tracker',version:1,exportedAt:new Date().toISOString(),records},null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='chess-470-day-progress-backup.json';a.click();URL.revokeObjectURL(a.href);
+});
+document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('fileInput').click());
+document.getElementById('fileInput').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{const data=JSON.parse(await file.text());if(!data.records||typeof data.records!=='object')throw Error('Invalid backup');if(confirm('Replace the current tracker progress with this backup?')){records=data.records;save();render();alert('Progress restored.');}}
+ catch(err){alert('Could not import that file. Please choose a valid tracker backup.');}e.target.value='';
+});
+render();
+</script>
+</body>
+</html>
